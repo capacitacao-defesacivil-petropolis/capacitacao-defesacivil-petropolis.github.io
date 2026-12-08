@@ -168,8 +168,8 @@ function pedirCodigo(email){var b=$('#lOk');if(b){b.disabled=true;b.textContent=
 function carregar(msg){if(!tok()){telaLogin();return}busy=true;$('#bRef').disabled=true;
   api('acao=dados&t='+encodeURIComponent(tok())).then(function(d){D=d;busy=false;$('#bRef').disabled=false;mostrar(true);
     $('#quem').textContent=d.papel==='diretor'?(d.nome+' · diretor · vê toda a equipe'):(d.nome+' · suas atividades');
-    $('#navEq').hidden=d.papel!=='diretor';$('#bPc').hidden=d.papel!=='diretor';
-    if(d.papel==='diretor'&&window.innerWidth>=900&&!/[?&]m=1/.test(location.search)){location.replace('painel.html');return}
+    $('#navEq').hidden=d.papel!=='diretor';$('#bPc').hidden=false;
+    if(window.innerWidth>=900&&!/[?&]m=1/.test(location.search)){location.replace('painel.html');return}
     render();if(msg)toast(msg)}).catch(function(e){busy=false;$('#bRef').disabled=false;
     if(e.login){localStorage.removeItem(TK);telaLogin(e.message);return}
     $('#main').innerHTML='<div class="card" style="margin-top:20px"><h2>Não foi possível carregar</h2><p>'+esc(e.message)+'</p><button class="btn pri" onclick="location.reload()">Tentar de novo</button></div>'})}
