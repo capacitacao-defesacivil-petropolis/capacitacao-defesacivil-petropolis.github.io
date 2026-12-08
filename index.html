@@ -86,6 +86,11 @@ nav button svg{width:24px;height:24px}nav button[aria-current]{color:var(--band)
 <div class="ov" id="ov" hidden><form class="sheet" id="frm"></form></div>
 <div class="toast" id="toast" hidden></div>
 <script>
+// No computador, quem já entrou vai direto para o painel completo (?m=1 força a versão celular).
+(function(){try{var m=location.hash.match(/[#&]t=([^&]+)/);if(m)localStorage.setItem('dp_token',decodeURIComponent(m[1]));
+  if(window.innerWidth>=900&&!/[?&]m=1/.test(location.search)&&localStorage.getItem('dp_token'))location.replace('painel.html')}catch(e){}})();
+</script>
+<script>
 (function(){
 var $=function(s){return document.querySelector(s)};
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
