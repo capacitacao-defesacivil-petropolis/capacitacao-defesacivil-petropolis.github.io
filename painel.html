@@ -65,6 +65,10 @@ ul.plain{list-style:none;margin:0;padding:0}ul.plain li{display:flex;gap:8px;jus
 .day{min-height:118px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;gap:3px}
 .day:hover{background:light-dark(#f7f9fc,#1b2536)}
 .day.out{opacity:.45}.day .n{font-size:14px;font-weight:600}
+.day .dtop{display:flex;justify-content:space-between;align-items:center}
+.day .add{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font:700 17px/1 sans-serif;color:var(--org);opacity:.35}
+.day:hover .add{opacity:1;background:var(--org);color:#fff}
+@media(hover:none){.day .add{opacity:1}}
 .day.today .n{background:var(--org);color:#fff;border-radius:999px;padding:0 8px;align-self:flex-start}
 .chip{font-size:13px;line-height:1.3;padding:3px 6px;border-radius:6px;border-left:4px solid var(--c);background:light-dark(#eef2f8,#202a3b);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;width:100%;border-top:0;border-right:0;border-bottom:0;color:var(--ink);font-family:Barlow,sans-serif}
 .chip.done{text-decoration:line-through;opacity:.6}.chip.atr{background:light-dark(#fdecec,#3a1c1c)}
@@ -422,10 +426,10 @@ function rCal(){calM=calRef.slice(0,7);const[a,b]=intervalo(calTipo,calRef),mes=
   const nav=!futuro||calTipo==='dia';['#cPrev','#cNext','#cHoje'].forEach(x=>$(x).hidden=!nav);
   $('#cFut').hidden=calTipo==='dia';$('#cFut').innerHTML=[['0','Período inteiro'],['1','De hoje em diante']].map(([v,l])=>`<button class="tog" data-f="${v}" aria-pressed="${(v==='1')===futuro}">${l}</button>`).join('');
   const r=rotulo(calTipo,a,b);$('#cTit').textContent=r.charAt(0).toUpperCase()+r.slice(1);
-  $('#cDica').textContent=mes?'As tarefas aparecem no dia do prazo de entrega. Clique num dia para atribuir uma tarefa com esse prazo, ou numa tarefa para editá-la.':calTipo==='dia'?'Clique numa tarefa para editá-la. Use ‹ › para passar os dias.':'Clique numa tarefa para editá-la, ou num dia para abrir a agenda desse dia.';
+  $('#cDica').textContent=mes?'Clique em qualquer dia (no +) para adicionar uma tarefa nele, ou numa tarefa para editá-la. As tarefas aparecem no dia do prazo.':calTipo==='dia'?'Clique numa tarefa para editá-la. Use ‹ › para passar os dias.':'Clique numa tarefa para editá-la, ou num dia para abrir a agenda desse dia.';
   if(!mes){const longo=NM[calTipo]>1;
     if(longo&&!calCompleto)$('#cDica').textContent='Resumo do período. Clique num mês para abrir o calendário dele, ou numa tarefa para editá-la.';
-    $('#cAlt').innerHTML=(longo?`<div class="row" style="justify-content:flex-end;margin-bottom:12px"><button id="cModo">${calCompleto?'Ver resumo':'Ver calendário completo'}</button></div>`:'')+(longo&&!calCompleto?resumoHtml(calTipo,calRef):repHtml(calTipo,calRef,false))}}
+    $('#cAlt').innerHTML=(calTipo==='dia'?`<div class="row" style="justify-content:flex-end;margin-bottom:12px"><button class="pri" data-d="${calRef}">+ Adicionar tarefa neste dia</button></div>`:'')+(longo?`<div class="row" style="justify-content:flex-end;margin-bottom:12px"><button id="cModo">${calCompleto?'Ver resumo':'Ver calendário completo'}</button></div>`:'')+(longo&&!calCompleto?resumoHtml(calTipo,calRef):repHtml(calTipo,calRef,false))}}
 function rMes(){const[y,m]=calM.split('-').map(Number),f=new Date(y,m-1,1),t=hoje();
   $('#cTit').textContent=MES[m-1]+' '+y;
   $('#cFil').innerHTML=nomes.map(n=>`<button class="tog" data-p="${esc(n)}" aria-pressed="${!ocultos.has(norm(n))}"><span class="dot" style="--c:${cor(n)}"></span>${esc(n)}</button>`).join('');
@@ -435,7 +439,7 @@ function rMes(){const[y,m]=calM.split('-').map(Number),f=new Date(y,m-1,1),t=hoj
   const ord=a=>(a||[]).slice().sort((x,y)=>(x.horaIni||'99')<(y.horaIni||'99')?-1:1);
   let s=ymd(new Date(y,m-1,1-((f.getDay()+6)%7))),h=['seg','ter','qua','qui','sex','sáb','dom'].map(d=>`<div class="dh">${d}</div>`).join('');
   for(let k=0;k<42;k++){const d=addD(s,k);if(k===35&&d.slice(0,7)!==calM)break;
-    h+=`<div class="day ${d.slice(0,7)!==calM?'out':''} ${d===t?'today':''}" data-d="${d}"><span class="n">${+d.slice(8)}</span>${ord(porDia[d]).map(chip).join('')}</div>`}
+    h+=`<div class="day ${d.slice(0,7)!==calM?'out':''} ${d===t?'today':''}" data-d="${d}" title="Clique para adicionar uma tarefa em ${brF(d)}"><span class="dtop"><span class="n">${+d.slice(8)}</span><span class="add" aria-hidden="true">+</span></span>${ord(porDia[d]).map(chip).join('')}</div>`}
   $('#cal').innerHTML=h;
   const dias=Object.keys(porDia).filter(d=>d.startsWith(calM)).sort();
   $('#agenda').innerHTML=dias.length?dias.map(d=>`<div class="card" style="margin-bottom:10px;padding:14px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 class="${d===t?'okc':''}">${brF(d)}</h3><button class="tog" data-d="${d}">+ Tarefa</button></div><div class="grid" style="gap:6px">${ord(porDia[d]).map(chip).join('')}</div></div>`).join(''):'<p class="mut">Nenhuma tarefa com prazo neste mês.</p><button class="pri" data-d="'+t+'">+ Atribuir tarefa</button>'}
@@ -566,7 +570,7 @@ document.addEventListener('click',e=>{const id=e.target.closest('[data-id]');
   const mb=e.target.closest('#cAlt [data-mes]');if(mb){calTipo='mes';calRef=mb.dataset.mes+'-01';rCal();window.scrollTo(0,0);return}
   const tb=e.target.closest('#cTipos [data-t]');if(tb){calTipo=tb.dataset.t;rCal();return}
   const dd=e.target.closest('#cAlt [data-dia]');if(dd){calTipo='dia';calRef=dd.dataset.dia;rCal();window.scrollTo(0,0);return}
-  const d=e.target.closest('#v-calendario [data-d]');if(d){abrir();$('#dEnt').value=d.dataset.d}});
+  const d=e.target.closest('#v-calendario [data-d]');if(d){abrir();$('#dIni').value=d.dataset.d;$('#dEnt').value=d.dataset.d;$('#dTit').textContent='Nova tarefa · '+brF(d.dataset.d)}});
 
 /* ---------- PDF ---------- */
 const loadJs=src=>new Promise((ok,er)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>er(new Error('não carregou a biblioteca de PDF'));document.head.appendChild(s)});
