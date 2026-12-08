@@ -74,7 +74,7 @@ nav button svg{width:24px;height:24px}nav button[aria-current]{color:var(--band)
 </style>
 </head>
 <body>
-<header><div class="hrow"><div><h1>Diretoria de Projetos</h1><div class="sub" id="quem">Carregando…</div></div><div class="hb"><button class="ib txt" id="bSair" hidden>Sair</button><button class="ib" id="bRef" aria-label="Atualizar" hidden>⟳</button></div></div></header>
+<header><div class="hrow"><div><h1>Diretoria de Projetos</h1><div class="sub" id="quem">Carregando…</div></div><div class="hb"><button class="ib txt" id="bPc" hidden>Completa</button><button class="ib txt" id="bSair" hidden>Sair</button><button class="ib" id="bRef" aria-label="Atualizar" hidden>⟳</button></div></div></header>
 <main id="main"><div class="load">Carregando suas atividades…</div></main>
 <button class="fab" id="fab" hidden aria-label="Nova atividade">+</button>
 <nav id="nav" hidden>
@@ -146,7 +146,7 @@ function rEquipe(){var t=hoje(),ini=t.slice(0,8)+'01';
 function render(){if(!D)return;var m=$('#main');
   m.innerHTML=view==='hoje'?rHoje():view==='agenda'?rAgenda():view==='lista'?rLista():rEquipe();
   document.querySelectorAll('#nav button').forEach(function(b){if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
-function mostrar(logado){$('#nav').hidden=!logado;$('#fab').hidden=!logado;$('#bRef').hidden=!logado;$('#bSair').hidden=!logado;if(!logado)$('#navEq').hidden=true}
+function mostrar(logado){if(!logado)$('#bPc').hidden=true;$('#nav').hidden=!logado;$('#fab').hidden=!logado;$('#bRef').hidden=!logado;$('#bSair').hidden=!logado;if(!logado)$('#navEq').hidden=true}
 function telaLogin(aviso,passo){D=null;mostrar(false);$('#quem').textContent='Entre com seu e-mail';var em=localStorage.getItem(EM)||'';
   $('#main').innerHTML=passo==='codigo'?
    '<form class="card login" id="fCod"><h2>Digite o código</h2><p class="mut">Mandamos um código de 6 números para <b>'+esc(em)+'</b>. Confira também a caixa de spam.</p>'+
@@ -163,7 +163,8 @@ function pedirCodigo(email){var b=$('#lOk');if(b){b.disabled=true;b.textContent=
 function carregar(msg){if(!tok()){telaLogin();return}busy=true;$('#bRef').disabled=true;
   api('acao=dados&t='+encodeURIComponent(tok())).then(function(d){D=d;busy=false;$('#bRef').disabled=false;mostrar(true);
     $('#quem').textContent=d.papel==='diretor'?(d.nome+' · diretor · vê toda a equipe'):(d.nome+' · suas atividades');
-    $('#navEq').hidden=d.papel!=='diretor';
+    $('#navEq').hidden=d.papel!=='diretor';$('#bPc').hidden=d.papel!=='diretor';
+    if(d.papel==='diretor'&&window.innerWidth>=900&&!/[?&]m=1/.test(location.search)){location.replace('painel.html');return}
     render();if(msg)toast(msg)}).catch(function(e){busy=false;$('#bRef').disabled=false;
     if(e.login){localStorage.removeItem(TK);telaLogin(e.message);return}
     $('#main').innerHTML='<div class="card" style="margin-top:20px"><h2>Não foi possível carregar</h2><p>'+esc(e.message)+'</p><button class="btn pri" onclick="location.reload()">Tentar de novo</button></div>'})}
@@ -206,6 +207,7 @@ document.addEventListener('submit',function(e){var f=e.target;
 document.addEventListener('click',function(e){var id=e.target.id;
   if(id==='lVolta')telaLogin();
   else if(id==='lNovo')pedirCodigo(localStorage.getItem(EM)||'');
+  else if(id==='bPc')location.href='painel.html';
   else if(id==='bSair'&&confirm('Sair deste aparelho?')){localStorage.removeItem(TK);telaLogin()}});
 $('#fab').addEventListener('click',function(){abrir(null)});
 $('#bRef').addEventListener('click',function(){if(!busy)carregar('Atualizado.')});
