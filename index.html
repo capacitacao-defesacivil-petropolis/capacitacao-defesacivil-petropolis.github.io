@@ -192,12 +192,12 @@ document.addEventListener('click',function(e){var t=e.target;
   var nb=t.closest('#nav button');if(nb){view=nb.dataset.v;render();window.scrollTo(0,0);return}
   var it=t.closest('[data-id]');if(it){var a=D.atividades.find(function(x){return x.id===it.dataset.id});if(a)abrir(a);return}
   var mv=t.closest('[data-mv]');if(mv){var p=calM.split('-'),d=new Date(+p[0],p[1]-1+(+mv.dataset.mv),1);calM=ymd(d).slice(0,7);render();return}
-  var nv=t.closest('[data-novo]');if(nv){abrir(null,nv.dataset.novo);return}
+  var nv=t.closest('button[data-novo]');if(nv){abrir(null,nv.dataset.novo);return}
   var dd=t.closest('[data-dia]');if(dd){diaSel=dd.dataset.dia;render();return}
   var f=t.closest('[data-f]');if(f){filtro=f.dataset.f;render();return}
   var pp=t.closest('[data-p]');if(pp&&pp.classList.contains('chip')){pesF=pp.dataset.p;render();return}
   var pe=t.closest('[data-pes]');if(pe){pesF=pe.dataset.pes;filtro='abertas';view='lista';render();window.scrollTo(0,0);return}
-  var st=t.closest('[data-st]');if(st){$('#frm').dataset.st=st.dataset.st;document.querySelectorAll('[data-st]').forEach(function(b){b.setAttribute('aria-pressed',b===st)});return}
+  var st=t.closest('button[data-st]');if(st){$('#frm').dataset.st=st.dataset.st;document.querySelectorAll('[data-st]').forEach(function(b){b.setAttribute('aria-pressed',b===st)});return}
   if(t.id==='fC'||t.id==='ov'){$('#ov').hidden=true}});
 document.addEventListener('input',function(e){if(e.target.id==='busca'){busca=e.target.value;$('#lres').innerHTML=resLista()}});
 $('#frm').addEventListener('submit',function(e){e.preventDefault();if(busy)return;var f=$('#frm'),dir=D.papel==='diretor',novo=!!f.dataset.novo;
