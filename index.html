@@ -198,8 +198,8 @@ function carregar(msg){if(!tok()){telaLogin();return}busy=true;$('#bRef').disabl
     $('#main').innerHTML='<div class="card" style="margin-top:20px"><h2>Não foi possível carregar</h2><p>'+esc(e.message)+'</p><button class="btn pri" onclick="location.reload()">Tentar de novo</button></div>'})}
 function abrir(it,dia){var dir=D.papel==='diretor',v=it||{status:'A fazer',inicio:dia||hoje(),entrega:dia||''},novo=!it;
   $('#frm').innerHTML='<h2 style="font-size:22px">'+(novo?(dir?'Atribuir atividade':'Nova atividade'):'Atualizar atividade')+'</h2>'+
-   '<label for="fT">Atividade</label><input id="fT" required value="'+esc(v.titulo||'')+'"'+(novo?'':' readonly')+'>'+
-   (dir?'<label for="fP">Responsável</label><select id="fP"'+(novo?'':' disabled')+'>'+D.equipe.map(function(p){return '<option'+(p===v.pessoa?' selected':'')+'>'+esc(p)+'</option>'}).join('')+'</select>':'')+
+   '<label for="fT">Atividade</label><input id="fT" required value="'+esc(v.titulo||'')+'"'+''+'>'+
+   (dir?'<label for="fP">Responsável</label><select id="fP"'+''+'>'+D.equipe.map(function(p){return '<option'+(p===v.pessoa?' selected':'')+'>'+esc(p)+'</option>'}).join('')+'</select>':'')+
    '<label>Status</label><div class="sts">'+['A fazer','Em andamento','Concluída'].map(function(s){return '<button type="button" data-st="'+s+'" aria-pressed="'+(v.status===s)+'">'+s+'</button>'}).join('')+'</div>'+
    '<label for="fTp">Tipo de atividade</label><select id="fTp">'+opTipos(v.tipo||'')+'</select>'+
    '<label for="fAt">Atribuição da diretoria</label><select id="fAt">'+opVinc(v.atribuicao||'')+'</select>'+
@@ -211,7 +211,7 @@ function abrir(it,dia){var dir=D.papel==='diretor',v=it||{status:'A fazer',inici
    (novo&&dir?'<p class="small mut">A pessoa recebe um e-mail com a atividade assim que você salvar.</p>':'')+
    (!novo&&v.atualizado?'<p class="small mut">Última atualização: '+esc(v.atualizado)+'</p>':'')+
    '<div class="acts"><button type="button" class="btn" id="fC">Cancelar</button><button class="btn pri" id="fS">Salvar</button></div>';
-  $('#frm').dataset.novo=novo?'1':'';$('#frm').dataset.pessoa=v.pessoa||'';$('#frm').dataset.st=v.status;$('#ov').hidden=false}
+  $('#frm').dataset.novo=novo?'1':'';$('#frm').dataset.tant=novo?'':(v.titulo||'');$('#frm').dataset.pant=novo?'':(v.pessoa||'');$('#frm').dataset.pessoa=v.pessoa||'';$('#frm').dataset.st=v.status;$('#ov').hidden=false}
 document.addEventListener('click',function(e){var t=e.target;
   var nb=t.closest('#nav button');if(nb){view=nb.dataset.v;render();window.scrollTo(0,0);return}
   var it=t.closest('[data-id]');if(it){var a=D.atividades.find(function(x){return x.id===it.dataset.id});if(a)abrir(a);return}
@@ -225,7 +225,7 @@ document.addEventListener('click',function(e){var t=e.target;
   if(t.id==='fC'||t.id==='ov'){$('#ov').hidden=true}});
 document.addEventListener('input',function(e){if(e.target.id==='busca'){busca=e.target.value;$('#lres').innerHTML=resLista()}});
 $('#frm').addEventListener('submit',function(e){e.preventDefault();if(busy)return;var f=$('#frm'),dir=D.papel==='diretor',novo=!!f.dataset.novo;
-  var obj={nova:novo,titulo:$('#fT').value.trim(),pessoa:dir?$('#fP').value:D.nome,status:f.dataset.st||'A fazer',descricao:$('#fD').value.trim(),link:linkOk($('#fL').value),tipo:$('#fTp').value,atribuicao:$('#fAt').value,inicio:$('#fI').value,entrega:$('#fE').value,horaIni:$('#fHi').value,horaFim:$('#fHf').value};
+  var obj={nova:novo,titulo:$('#fT').value.trim(),pessoa:dir?$('#fP').value:D.nome,status:f.dataset.st||'A fazer',descricao:$('#fD').value.trim(),tituloAntigo:f.dataset.tant||'',pessoaAntiga:f.dataset.pant||'',link:linkOk($('#fL').value),tipo:$('#fTp').value,atribuicao:$('#fAt').value,inicio:$('#fI').value,entrega:$('#fE').value,horaIni:$('#fHi').value,horaFim:$('#fHf').value};
   if(!obj.titulo){toast('Escreva o título da atividade.');return}
   if($('#fL').value.trim()&&!obj.link){toast('O link precisa começar com https://');return}
   if(novo&&D.atividades.some(function(x){return x.pessoa===obj.pessoa&&x.titulo.toLowerCase()===obj.titulo.toLowerCase()})){toast('Já existe uma atividade com esse título para '+obj.pessoa+'. Abra ela na lista para atualizar.');return}

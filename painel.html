@@ -514,7 +514,7 @@ function abrir(it){atual=it||null;const v=it||{};
   $('#dPes').innerHTML=[...new Set([...nomes,v.pessoa].filter(Boolean))].map(n=>`<option>${esc(n)}</option>`).join('');
   $('#dTitulo').value=v.titulo||'';$('#dLink').value=v.link||'';mostraLink();$('#dTipo').innerHTML=opTipos(v.tipo||'');$('#dAtr').innerHTML=opVinc(v.atribuicao||'');$('#dPes').value=v.pessoa||nomes[0];$('#dSt').value=v.status||'A fazer';$('#dDesc').value=v.descricao||'';
   $('#dIni').value=v.inicio||hoje();$('#dEnt').value=v.entrega||'';$('#dHi').value=v.horaIni||'';$('#dHf').value=v.horaFim||'';$('#dConc').value=v.concluidaEm||'';
-  $('#dConcBox').hidden=$('#dSt').value!=='Concluída';$('#dDel').hidden=true;$('#dTitulo').readOnly=!!it;$('#dPes').disabled=!!it;$('#dDel').textContent='Excluir';
+  $('#dConcBox').hidden=$('#dSt').value!=='Concluída';$('#dDel').hidden=true;$('#dTitulo').readOnly=false;$('#dPes').disabled=false;$('#dDel').textContent='Excluir';
   $('#dInfo').textContent=it?(it.origem==='atribuida'?'Atribuída por você.':'Veio do formulário.')+(String(it.id).startsWith('d')?' Exemplo: não será salva.':''):'';
   $('#frm').hidden=false;$('#sent').hidden=true;$('#ov').hidden=false;$('#dTitulo').focus()}
 const fechar=()=>{$('#ov').hidden=true};
@@ -535,9 +535,9 @@ $('#frm').addEventListener('submit',async e=>{e.preventDefault();
     $('#sMsg').textContent=m;$('#sWa').href='https://wa.me/?text='+encodeURIComponent(m);{const em=emails[nomes.findIndex(n=>norm(n)===norm(it.pessoa))]||'';$('#sGm').href='https://mail.google.com/mail/?view=cm&fs=1'+(em?'&to='+encodeURIComponent(em):'')+'&su='+encodeURIComponent('Nova atividade: '+it.titulo)+'&body='+encodeURIComponent(m);$('#sGmInfo').textContent=em?'O Gmail abre com a mensagem pronta para '+em+'. É só clicar em Enviar.':'Cadastre o e-mail de '+it.pessoa+' na aba Equipe e formulário para o Gmail já vir com o destinatário.'}$('#frm').hidden=true;$('#sent').hidden=false}else fechar()});
 $('#sCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#sMsg').textContent);$('#sCopy').textContent='Copiada'}catch{$('#sCopy').textContent='Selecione e copie o texto'}});
 
-async function salvar(lista){for(const it of lista){const k=reais.findIndex(i=>i.id===it.id);it._nova=k<0;if(k<0)reais.push(it);else reais[k]=it}
+async function salvar(lista){for(const it of lista){const k=reais.findIndex(i=>i.id===it.id);it._nova=k<0;it._antes=k>=0?{t:reais[k].titulo,p:reais[k].pessoa}:null;if(k<0)reais.push(it);else reais[k]=it}
   demo=false;render();
-  for(const it of lista){try{const d=await apiP({acao:'salvar',t:tok(),a:{nova:it._nova,titulo:it.titulo,pessoa:it.pessoa,status:it.status,descricao:it.descricao||'',inicio:it.inicio||'',entrega:it.entrega||'',horaIni:it.horaIni||'',horaFim:it.horaFim||'',tipo:it.tipo||'',atribuicao:it.atribuicao||'',link:it.link||''}});receber(d);guardar(d)}catch(e){aviso('Erro ao salvar "'+it.titulo+'": '+e.message);break}}}
+  for(const it of lista){try{const d=await apiP({acao:'salvar',t:tok(),a:{nova:it._nova,titulo:it.titulo,pessoa:it.pessoa,status:it.status,descricao:it.descricao||'',inicio:it.inicio||'',entrega:it.entrega||'',horaIni:it.horaIni||'',horaFim:it.horaFim||'',tipo:it.tipo||'',atribuicao:it.atribuicao||'',link:it.link||'',tituloAntigo:it._antes?it._antes.t:'',pessoaAntiga:it._antes?it._antes.p:''}});receber(d);guardar(d)}catch(e){aviso('Erro ao salvar "'+it.titulo+'": '+e.message);break}}}
 function aviso(t){$('#dbBan').hidden=false;$('#dbBan').querySelector('span').textContent=t}
 
 /* ---------- importação ---------- */
