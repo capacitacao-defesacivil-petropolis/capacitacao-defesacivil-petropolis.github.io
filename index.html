@@ -119,7 +119,7 @@ var diaDe=function(i){return i.entrega||i.concluidaEm||i.inicio};
 var porData=function(a,b){return (a.entrega||'9')<(b.entrega||'9')?-1:1};
 function toast(t){var e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},3500)}
 function item(i){var dir=D.papel==='diretor';
-  var meta=[dir?i.pessoa:'',i.tipo||'',i.status==='Concluída'?'Concluída':atrasada(i)?'Atrasada':i.status,i.horaIni?(i.horaIni+(i.horaFim?'–'+i.horaFim:'')):''].filter(Boolean).join(' · ');
+  var meta=[dir||i.pessoa!==D.nome?i.pessoa:'',i.tipo||'',i.status==='Concluída'?'Concluída':atrasada(i)?'Atrasada':i.status,i.horaIni?(i.horaIni+(i.horaFim?'–'+i.horaFim:'')):''].filter(Boolean).join(' · ');
   return '<button type="button" class="it'+(atrasada(i)?' atr':'')+(i.status==='Concluída'?' done':'')+'" style="--c:'+cor(i.pessoa)+'" data-id="'+esc(i.id)+'"><span class="tx"><b>'+esc(i.titulo)+'</b><span class="meta">'+esc(meta)+'</span></span><span class="dt'+(atrasada(i)?' late':'')+'">'+esc(i.entrega?br(i.entrega):'sem prazo')+'</span></button>'}
 function lista(arr,vazio){return arr.length?arr.map(item).join(''):'<div class="vazio">'+vazio+'</div>'}
 function rHoje(){var t=hoje(),L=D.atividades,ab=L.filter(function(i){return i.status!=='Concluída'});
@@ -135,9 +135,9 @@ function rAgenda(){var t=hoje();if(!calM)calM=t.slice(0,7);if(!diaSel)diaSel=t;
   var h='<div class="calh"><button type="button" class="btn" data-mv="-1" aria-label="Mês anterior">‹</button><h2>'+MES[m]+' '+y+'</h2><button type="button" class="btn" data-mv="1" aria-label="Próximo mês">›</button></div><div class="card"><div class="cal">';
   ['S','T','Q','Q','S','S','D'].forEach(function(d){h+='<span class="dh">'+d+'</span>'});
   for(var k=0;k<off;k++)h+='<button type="button" class="fora" tabindex="-1"></button>';
-  for(var d=1;d<=nd;d++){var ds=calM+'-'+pad(d),its=D.atividades.filter(function(i){return diaDe(i)===ds});
+  for(var d=1;d<=nd;d++){var ds=calM+'-'+pad(d),its=(D.agenda||D.atividades).filter(function(i){return diaDe(i)===ds});
     h+='<button type="button" data-dia="'+ds+'" class="'+(ds===t?'hj ':'')+(ds===diaSel?'sel':'')+'">'+d+'<i>'+its.slice(0,3).map(function(i){return '<em style="--c:'+cor(i.pessoa)+'"></em>'}).join('')+'</i></button>'}
-  var doDia=D.atividades.filter(function(i){return diaDe(i)===diaSel}).sort(function(a,b){return (a.horaIni||'99')<(b.horaIni||'99')?-1:1});
+  var doDia=(D.agenda||D.atividades).filter(function(i){return diaDe(i)===diaSel}).sort(function(a,b){return (a.horaIni||'99')<(b.horaIni||'99')?-1:1});
   return h+'</div></div><h2 class="sec">'+brF(diaSel)+'<button type="button" class="btn pri" data-novo="'+diaSel+'" style="min-height:40px;font-size:15px">+ Adicionar</button></h2>'+lista(doDia,'Nada marcado neste dia.')}
 var busca='';
 function resLista(){var q=busca;
