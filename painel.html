@@ -204,6 +204,7 @@ body.wdg>header,body.wdg>main{display:none}body.wdg #widget{display:block}body.w
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.seg{transition:height .4s ease}}
 .esc{display:block;font-size:11px;line-height:1.3;padding:1px 6px;border-radius:6px;margin:2px 0;background:color-mix(in srgb,var(--ec) 15%,transparent);color:var(--ec);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pr{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;vertical-align:middle;white-space:nowrap}.pr.p0{background:color-mix(in srgb,#d32f2f 16%,transparent);color:#d32f2f}.pr.p1{background:color-mix(in srgb,#c77700 16%,transparent);color:#c77700}.pr.p2{background:color-mix(in srgb,#8a94a6 18%,transparent);color:var(--mut,#667)}.lemb{margin:0 0 14px;padding:12px 16px}.lemb summary{cursor:pointer;list-style:none}.lemb summary::-webkit-details-marker{display:none}.lemb summary::before{content:'▸ ';color:var(--mut,#667)}.lemb[open] summary::before{content:'▾ '}.lemb ul{margin:8px 0 0}.lemb li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line,#ddd)}.lemb li .who{min-width:0;overflow-wrap:anywhere}
 body.equipe #v-atribuicoes select{pointer-events:none;opacity:.65}body.equipe #nav a[href="#painel"],body.equipe #v-painel,body.equipe .nst{display:none!important}.rod{border-top:1px solid var(--line);margin-top:28px;padding:18px 0 30px}.rod .wrap{display:flex;gap:22px;flex-wrap:wrap;align-items:center}.rod a{font-weight:600;color:light-dark(#163e74,#9cc0ff);text-decoration:none}.rod a:hover{text-decoration:underline}</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header><div class="wrap">
@@ -233,6 +234,7 @@ body.equipe #v-atribuicoes select{pointer-events:none;opacity:.65}body.equipe #n
     <h2 style="margin-top:28px" id="pTocando">O que cada um está tocando</h2>
     <div class="grid people" id="pess"></div>
     <div class="card" style="margin-top:22px"><h3>Precisam de atenção</h3><p class="small mut" style="margin:4px 0 0">Atividades com prazo já passado. Vale conversar e ajustar a data, se for o caso.</p><ul class="plain" id="atrs" style="margin-top:10px"></ul></div>
+    <div class="lembBox" style="margin-top:22px"></div>
   </section>
 
   <section id="v-atribuicoes" hidden>
@@ -278,11 +280,13 @@ body.equipe #v-atribuicoes select{pointer-events:none;opacity:.65}body.equipe #n
       <div class="filt" id="cFil"></div>
     </div>
     <p class="mut small" id="cDica" style="margin:0 0 10px"></p>
+    <div class="lembBox"></div>
     <div id="cMes"><div class="cal" id="cal"></div><div class="agenda" id="agenda"></div></div>
     <div id="cAlt" hidden></div>
   </section>
 
   <section id="v-atividades" hidden>
+    <div class="lembBox"></div>
     <div class="row" style="margin-bottom:14px">
       <div style="flex:2 1 220px"><label for="fBusca">Buscar</label><input id="fBusca" type="search" placeholder="Título ou descrição"></div>
       <div style="flex:1 1 150px"><label for="fPes">Responsável</label><select id="fPes"></select></div>
@@ -360,7 +364,7 @@ body.equipe #v-atribuicoes select{pointer-events:none;opacity:.65}body.equipe #n
   <h2 id="dTit" style="margin:0">Atribuir tarefa</h2>
   <div><label for="dTitulo">Atividade</label><input id="dTitulo" required></div>
   <div class="two"><div><label for="dPes">Responsável</label><select id="dPes"></select></div><div><label for="dSt">Status</label><select id="dSt"><option>A fazer</option><option>Em andamento</option><option>Concluída</option></select></div></div>
-  <div><label for="dTipo">Tipo de atividade</label><select id="dTipo"></select></div>
+  <div class="two"><div><label for="dTipo">Tipo de atividade</label><select id="dTipo"></select></div><div><label for="dPri">Prioridade</label><select id="dPri"><option value="">Não definida</option><option>Alta</option><option>Média</option><option>Baixa</option></select></div></div>
   <div><label for="dAtr">Atribuição da diretoria (regimento)</label><select id="dAtr"></select></div>
   <div><label for="dDesc">Descrição</label><textarea id="dDesc"></textarea></div>
   <div><label for="dLink">Link do Drive (opcional)</label><div class="row" style="flex-wrap:nowrap"><input type="url" id="dLink" placeholder="Cole aqui o link da pasta ou do documento" style="flex:1"><a id="dLinkAbrir" class="btn" target="_blank" rel="noopener" hidden style="white-space:nowrap">Abrir ↗</a></div></div>
@@ -424,6 +428,12 @@ const linkOk=u=>{u=String(u||'').trim();return /^https:\/\//i.test(u)?u:''};
 function mostraLink(){const u=linkOk($('#dLink').value),a=$('#dLinkAbrir');a.hidden=!u;if(u)a.href=u}
 let AGENDA=null,EQT=null;
 const itensCal=()=>AGENDA||itens();
+const PRIO={'Alta':0,'Média':1,'Baixa':2};
+const prioB=i=>i.prioridade in PRIO?`<span class="pr p${PRIO[i.prioridade]}" title="Prioridade ${esc(i.prioridade)}">${i.prioridade==='Alta'?'▲ ':''}${esc(i.prioridade)}</span>`:'';
+const ordPrio=(a,b)=>(a.prioridade in PRIO?PRIO[a.prioridade]:3)-(b.prioridade in PRIO?PRIO[b.prioridade]:3);
+function lembHtml(){const L=itensCal().filter(i=>i.status!=='Concluída'&&!i.entrega).sort((a,b)=>ordPrio(a,b)||((a.atualizado||'')<(b.atualizado||'')?1:-1));
+  return `<details class="card lemb" open><summary><b>📌 Lembretes · sem data definida</b> <span class="small mut">${L.length?L.length+(L.length===1?' coisa para fazer, ainda sem prazo':' coisas para fazer, ainda sem prazo'):'nada pendente'}</span></summary>${L.length?`<ul class="plain">${L.map(i=>`<li data-id="${esc(i.id)}" style="cursor:pointer"><span class="who"><span class="dot" style="--c:${cor(i.pessoa)}"></span>${prioB(i)} ${esc(i.titulo)}</span><span class="small mut nowrap">${esc(typeof meuNome!=='undefined'&&i.pessoa===meuNome?'Você':i.pessoa)}${i.status==='Em andamento'?' · em andamento':''}</span></li>`).join('')}</ul>`:'<p class="mut small" style="margin:8px 0 0">Para deixar um lembrete, cadastre uma atividade sem prazo: ela aparece aqui até alguém definir a data ou concluir.</p>'}</details>`}
+function rLemb(){document.querySelectorAll('.lembBox').forEach(b=>b.innerHTML=lembHtml())}
 let LISTAS=null;
 const TIPOS_PADRAO=['Capacitação ou treinamento','Palestra','Reunião','Evento','Visita ou ação de campo','Documento ou ofício','Projeto, edital ou parceria','Material didático','Relatório ou prestação de contas','Apoio na contingência','Outro'];
 const semPonto=t=>String(t).replace(/\.$/,'');
@@ -483,7 +493,7 @@ function rMes(){const[y,m]=calM.split('-').map(Number),f=new Date(y,m-1,1),t=hoj
   $('#cFil').innerHTML=[...DIRS.filter(n=>!(EQT||nomes).includes(n)),...(EQT||nomes)].map(n=>`<button class="tog" data-p="${esc(n)}" aria-pressed="${!ocultos.has(norm(n))}"><span class="dot" style="--c:${cor(n)}"></span>${esc(n===meuNome?'Você ('+n+')':n)}</button>`).join('')+`<button class="tog" data-p="__escolar" aria-pressed="${verEsc()}">📚 Calendário escolar</button>`;
   const L=itensCal().filter(i=>!ocultos.has(norm(i.pessoa))),porDia={};
   L.forEach(i=>{const d=i.entrega||i.concluidaEm||i.inicio;if(d)(porDia[d]=porDia[d]||[]).push(i)});
-  const chip=i=>`<button type="button" class="chip ${i.status==='Concluída'?'done':''} ${atrasada(i)?'atr':''}" style="--c:${cor(i.pessoa)}" data-id="${esc(i.id)}" title="${esc(i.pessoa+': '+(hs(i)?hs(i)+' ':'')+i.titulo)}">${hs(i)?'<b>'+esc(i.horaIni||hs(i))+'</b> ':''}${esc(i.titulo)}</button>`;
+  const chip=i=>`<button type="button" class="chip ${i.status==='Concluída'?'done':''} ${atrasada(i)?'atr':''}" style="--c:${cor(i.pessoa)}" data-id="${esc(i.id)}" title="${esc(i.pessoa+': '+(hs(i)?hs(i)+' ':'')+i.titulo+(i.prioridade?' · prioridade '+i.prioridade:''))}">${i.prioridade==='Alta'?'<b style="color:#d32f2f">▲</b> ':''}${hs(i)?'<b>'+esc(i.horaIni||hs(i))+'</b> ':''}${esc(i.titulo)}</button>`;
   const ord=a=>(a||[]).slice().sort((x,y)=>(x.horaIni||'99')<(y.horaIni||'99')?-1:1);
   let s=ymd(new Date(y,m-1,1-((f.getDay()+6)%7))),h=['seg','ter','qua','qui','sex','sáb','dom'].map(d=>`<div class="dh">${d}</div>`).join('');
   for(let k=0;k<42;k++){const d=addD(s,k);if(k===35&&d.slice(0,7)!==calM)break;
@@ -495,13 +505,13 @@ function rMes(){const[y,m]=calM.split('-').map(Number),f=new Date(y,m-1,1),t=hoj
 /* ---------- lista ---------- */
 function rLista(){{const fv=$('#fVin'),cur=fv.value,G=gruposEf().map(g=>({grupo:g.grupo,itens:g.its}));fv.innerHTML='<option value="">Todas</option><option value="-">Sem vínculo</option>'+G.map(g=>`<optgroup label="${esc(rotNuc(g.grupo))}"><option value="g:${esc(g.grupo)}">Todo o grupo: ${esc(g.grupo)}</option>${g.itens.map(({v,t})=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}</optgroup>`).join('');fv.value=cur;if(fv.value!==cur)fv.value=''}
   const q=norm($('#fBusca').value),p=$('#fPes').value,s=$('#fSt').value,vn=$('#fVin').value;
-  const L=itens().filter(i=>(!q||norm(i.titulo+' '+i.descricao).includes(q))&&(!p||norm(i.pessoa)===norm(p))&&(!s||(s==='atr'?atrasada(i):i.status===s))&&(!vn||(vn==='-'?!i.atribuicao:vn.startsWith('g:')?grupoDe(i.atribuicao)===vn.slice(2):i.atribuicao===vn))).sort((a,b)=>(a.entrega||'9')<(b.entrega||'9')?-1:1);
+  const L=itens().filter(i=>(!q||norm(i.titulo+' '+i.descricao).includes(q))&&(!p||norm(i.pessoa)===norm(p))&&(!s||(s==='atr'?atrasada(i):i.status===s))&&(!vn||(vn==='-'?!i.atribuicao:vn.startsWith('g:')?grupoDe(i.atribuicao)===vn.slice(2):i.atribuicao===vn))).sort((a,b)=>(a.entrega||'9')<(b.entrega||'9')?-1:(a.entrega||'9')>(b.entrega||'9')?1:ordPrio(a,b));
   $('#lCount').textContent=L.length+' de '+itens().length+' atividades';
   $('#lBody').innerHTML=L.map(i=>{const k=atrasada(i)?'a':i.status==='Concluída'?'c':i.status==='Em andamento'?'e':'';
-    return `<tr data-id="${esc(i.id)}"><td><b>${esc(i.titulo)}</b>${linkOk(i.link)?` <a class="lk" href="${esc(linkOk(i.link))}" target="_blank" rel="noopener" title="Abrir o link no Drive">📎 Drive</a>`:''}${i.tipo?` <span class="tag">${esc(i.tipo)}</span>`:''}${i.atribuicao?`<div class="vin">↳ ${esc(i.atribuicao)}</div>`:''}${i.descricao?`<div class="small mut">${esc(i.descricao.slice(0,120))}</div>`:''}</td><td><span class="who"><span class="dot" style="--c:${cor(i.pessoa)}"></span>${esc(i.pessoa)}</span></td><td class="nowrap">${brF(i.inicio)}${i.horaIni?'<div class="small mut">'+esc(i.horaIni)+'</div>':''}</td><td class="nowrap ${k==='a'?'late':''}">${brF(i.entrega)}${i.horaFim?'<div class="small mut">até '+esc(i.horaFim)+'</div>':''}</td><td><span class="pill ${k}">${atrasada(i)?'Atrasada':esc(i.status)}</span></td><td class="small mut">${i.origem==='atribuida'?'Atribuída por você':'Formulário'}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Nenhuma atividade encontrada.</td></tr>'}
+    return `<tr data-id="${esc(i.id)}"><td>${prioB(i)?prioB(i)+' ':''}<b>${esc(i.titulo)}</b>${linkOk(i.link)?` <a class="lk" href="${esc(linkOk(i.link))}" target="_blank" rel="noopener" title="Abrir o link no Drive">📎 Drive</a>`:''}${i.tipo?` <span class="tag">${esc(i.tipo)}</span>`:''}${i.atribuicao?`<div class="vin">↳ ${esc(i.atribuicao)}</div>`:''}${i.descricao?`<div class="small mut">${esc(i.descricao.slice(0,120))}</div>`:''}</td><td><span class="who"><span class="dot" style="--c:${cor(i.pessoa)}"></span>${esc(i.pessoa)}</span></td><td class="nowrap">${brF(i.inicio)}${i.horaIni?'<div class="small mut">'+esc(i.horaIni)+'</div>':''}</td><td class="nowrap ${k==='a'?'late':''}">${brF(i.entrega)}${i.horaFim?'<div class="small mut">até '+esc(i.horaFim)+'</div>':''}</td><td><span class="pill ${k}">${atrasada(i)?'Atrasada':esc(i.status)}</span></td><td class="small mut">${i.origem==='atribuida'?'Atribuída por você':'Formulário'}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Nenhuma atividade encontrada.</td></tr>'}
 
 /* ---------- navegação ---------- */
-function render(){if(typeof rWidget==='function'&&modoWidget)rWidget();if(typeof mostrarRep==='function'&&!$('#ovVer').hidden)mostrarRep();$('#demoBan').hidden=!(demo&&!reais.length);
+function render(){if(typeof rWidget==='function'&&modoWidget)rWidget();if(typeof mostrarRep==='function'&&!$('#ovVer').hidden)mostrarRep();$('#demoBan').hidden=!(demo&&!reais.length);rLemb();
   $('#fPes').innerHTML='<option value="">Todos</option>'+opEu()+nomes.map(n=>`<option>${esc(n)}</option>`).join('');
   if(view==='painel')rPainel();else if(view==='calendario')rCal();else if(view==='atividades')rLista();else if(view==='atribuicoes')rAtrib()}
 function rota(){const v=location.hash.slice(1);view=['painel','atribuicoes','calendario','atividades','importar','equipe'].includes(v)?v:'painel';
@@ -515,7 +525,7 @@ let atual=null;
 function abrir(it){atual=it||null;const v=it||{};
   $('#dTit').textContent=it?'Editar atividade':'Atribuir tarefa';
   $('#dPes').innerHTML=opEu()+[...new Set([...nomes,v.pessoa].filter(x=>x&&x!==meuNome))].map(n=>`<option>${esc(n)}</option>`).join('');
-  $('#dTitulo').value=v.titulo||'';$('#dLink').value=v.link||'';mostraLink();$('#dTipo').innerHTML=opTipos(v.tipo||'');$('#dAtr').innerHTML=opVinc(v.atribuicao||'');$('#dPes').value=v.pessoa||nomes[0];$('#dSt').value=v.status||'A fazer';$('#dDesc').value=v.descricao||'';
+  $('#dTitulo').value=v.titulo||'';$('#dLink').value=v.link||'';mostraLink();$('#dTipo').innerHTML=opTipos(v.tipo||'');$('#dPri').value=v.prioridade||'';$('#dAtr').innerHTML=opVinc(v.atribuicao||'');$('#dPes').value=v.pessoa||nomes[0];$('#dSt').value=v.status||'A fazer';$('#dDesc').value=v.descricao||'';
   $('#dIni').value=v.inicio||hoje();$('#dEnt').value=v.entrega||'';$('#dHi').value=v.horaIni||'';$('#dHf').value=v.horaFim||'';$('#dConc').value=v.concluidaEm||'';
   $('#dConcBox').hidden=$('#dSt').value!=='Concluída';$('#dDel').hidden=true;$('#dTitulo').readOnly=false;$('#dPes').disabled=false;$('#dDel').textContent='Excluir';
   $('#dInfo').textContent=it?(it.origem==='atribuida'?'Atribuída por você.':'Veio do formulário.')+(String(it.id).startsWith('d')?' Exemplo: não será salva.':''):'';
@@ -530,7 +540,7 @@ $('#dDel').addEventListener('click',async()=>{if($('#dDel').textContent==='Exclu
   reais=reais.filter(i=>i.id!==atual.id);render();fechar();if(db)try{await db.doc('atividades/'+atual.id).delete()}catch(e){aviso('Não foi possível excluir: '+e.message)}});
 $('#frm').addEventListener('submit',async e=>{e.preventDefault();
   const novo=!atual||String(atual.id).startsWith('d'),st=$('#dSt').value;
-  const it={...(novo?{}:atual),id:novo?hash($('#dPes').value+$('#dTitulo').value):atual.id,titulo:$('#dTitulo').value.trim(),link:linkOk($('#dLink').value),tipo:$('#dTipo').value,atribuicao:$('#dAtr').value,pessoa:$('#dPes').value,descricao:$('#dDesc').value.trim(),inicio:$('#dIni').value||null,entrega:$('#dEnt').value||null,horaIni:$('#dHi').value||null,horaFim:$('#dHf').value||null,status:st,concluidaEm:st==='Concluída'?($('#dConc').value||hoje()):null,origem:novo?'atribuida':(atual.origem||'formulario'),atualizadoEm:new Date().toISOString()};
+  const it={...(novo?{}:atual),id:novo?hash($('#dPes').value+$('#dTitulo').value):atual.id,titulo:$('#dTitulo').value.trim(),link:linkOk($('#dLink').value),tipo:$('#dTipo').value,prioridade:$('#dPri').value,atribuicao:$('#dAtr').value,pessoa:$('#dPes').value,descricao:$('#dDesc').value.trim(),inicio:$('#dIni').value||null,entrega:$('#dEnt').value||null,horaIni:$('#dHi').value||null,horaFim:$('#dHf').value||null,status:st,concluidaEm:st==='Concluída'?($('#dConc').value||hoje()):null,origem:novo?'atribuida':(atual.origem||'formulario'),atualizadoEm:new Date().toISOString()};
   if(!it.titulo)return;
   if($('#dLink').value.trim()&&!it.link){$('#dLink').setCustomValidity('O link precisa começar com https://');$('#dLink').reportValidity();$('#dLink').setCustomValidity('');return}
   await salvar([it]);
@@ -540,7 +550,7 @@ $('#sCopy').addEventListener('click',async()=>{try{await navigator.clipboard.wri
 
 async function salvar(lista){for(const it of lista){const k=reais.findIndex(i=>i.id===it.id);it._nova=k<0;it._antes=k>=0?{t:reais[k].titulo,p:reais[k].pessoa}:null;if(k<0)reais.push(it);else reais[k]=it}
   demo=false;render();
-  for(const it of lista){try{const d=await apiP({acao:'salvar',t:tok(),a:{nova:it._nova,titulo:it.titulo,pessoa:it.pessoa,status:it.status,descricao:it.descricao||'',inicio:it.inicio||'',entrega:it.entrega||'',horaIni:it.horaIni||'',horaFim:it.horaFim||'',tipo:it.tipo||'',atribuicao:it.atribuicao||'',link:it.link||'',tituloAntigo:it._antes?it._antes.t:'',pessoaAntiga:it._antes?it._antes.p:''}});receber(d);guardar(d)}catch(e){aviso('Erro ao salvar "'+it.titulo+'": '+e.message);break}}}
+  for(const it of lista){try{const d=await apiP({acao:'salvar',t:tok(),a:{nova:it._nova,titulo:it.titulo,pessoa:it.pessoa,status:it.status,descricao:it.descricao||'',inicio:it.inicio||'',entrega:it.entrega||'',horaIni:it.horaIni||'',horaFim:it.horaFim||'',tipo:it.tipo||'',prioridade:it.prioridade||'',atribuicao:it.atribuicao||'',link:it.link||'',tituloAntigo:it._antes?it._antes.t:'',pessoaAntiga:it._antes?it._antes.p:''}});receber(d);guardar(d)}catch(e){aviso('Erro ao salvar "'+it.titulo+'": '+e.message);break}}}
 function aviso(t){$('#dbBan').hidden=false;$('#dbBan').querySelector('span').textContent=t}
 
 /* ---------- importação ---------- */
