@@ -71,11 +71,12 @@ nav button svg{width:24px;height:24px}nav button[aria-current]{color:var(--band)
 .cod{font:700 28px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:8px;text-align:center}
 .lnk{background:none;border:0;color:var(--band);font:600 15px Barlow,sans-serif;padding:12px 0;min-height:44px;text-decoration:underline}
 @media(prefers-color-scheme:dark){.lnk{color:#8fb4ff}}
-.hb{display:flex;gap:8px}.ib.txt{font:600 14px Barlow,sans-serif;padding:0 12px}
+.hb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:440px){header h1{font-size:20px}.ib.txt{padding:0 9px;font-size:13px;min-height:38px}.ib{min-width:38px;min-height:38px}}.ib.txt{font:600 14px Barlow,sans-serif;padding:0 12px}
 </style>
 </head>
 <body>
-<header><div class="hrow"><div><h1>Diretoria de Projetos</h1><div class="sub" id="quem">Carregando…</div></div><div class="hb"><button class="ib txt" id="bPc" hidden>Completa</button><button class="ib txt" id="bSair" hidden>Sair</button><button class="ib" id="bRef" aria-label="Atualizar" hidden>⟳</button></div></div></header>
+<header><div class="hrow"><div><h1>Diretoria de Projetos</h1><div class="sub" id="quem">Carregando…</div></div><div class="hb"><button class="ib txt" id="bPlan" hidden>Planilha</button><button class="ib txt" id="bPc" hidden>Completa</button><button class="ib txt" id="bSair" hidden>Sair</button><button class="ib" id="bRef" aria-label="Atualizar" hidden>⟳</button></div></div></header>
 <main id="main"><div class="load">Carregando suas atividades…</div></main>
 <button class="fab" id="fab" hidden aria-label="Nova atividade">+</button>
 <nav id="nav" hidden>
@@ -155,7 +156,7 @@ function rEquipe(){var t=hoje(),ini=t.slice(0,8)+'01',ate=addD(t,7);
 function render(){if(!D)return;var m=$('#main');
   m.innerHTML=view==='hoje'?rHoje():view==='agenda'?rAgenda():view==='lista'?rLista():rEquipe();
   document.querySelectorAll('#nav button').forEach(function(b){if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
-function mostrar(logado){if(!logado)$('#bPc').hidden=true;$('#nav').hidden=!logado;$('#fab').hidden=!logado;$('#bRef').hidden=!logado;$('#bSair').hidden=!logado;if(!logado)$('#navEq').hidden=true}
+function mostrar(logado){if(!logado){$('#bPc').hidden=true;$('#bPlan').hidden=true}$('#nav').hidden=!logado;$('#fab').hidden=!logado;$('#bRef').hidden=!logado;$('#bSair').hidden=!logado;if(!logado)$('#navEq').hidden=true}
 function telaLogin(aviso,passo){D=null;mostrar(false);$('#quem').textContent='Entre com seu e-mail';var em=localStorage.getItem(EM)||'';
   $('#main').innerHTML=passo==='codigo'?
    '<form class="card login" id="fCod"><h2>Digite o código</h2><p class="mut">Mandamos um código de 6 números para <b>'+esc(em)+'</b>. Confira também a caixa de spam.</p>'+
@@ -183,7 +184,7 @@ function pedirCodigo(email){var b=$('#lOk');if(b){b.disabled=true;b.textContent=
 function carregar(msg){if(!tok()){telaLogin();return}busy=true;$('#bRef').disabled=true;
   api('acao=dados&t='+encodeURIComponent(tok())).then(function(d){D=d;busy=false;$('#bRef').disabled=false;mostrar(true);
     $('#quem').textContent=d.papel==='diretor'?(d.nome+' · diretor · vê toda a equipe'):(d.nome+' · suas atividades');
-    $('#navEq').hidden=d.papel!=='diretor';$('#bPc').hidden=false;
+    $('#navEq').hidden=d.papel!=='diretor';$('#bPc').hidden=false;$('#bPlan').hidden=!(d.papel==='diretor'&&d.planilha);
     if(window.innerWidth>=900&&!/[?&]m=1/.test(location.search)){location.replace('painel.html');return}
     render();if(msg)toast(msg)}).catch(function(e){busy=false;$('#bRef').disabled=false;
     if(e.login){localStorage.removeItem(TK);telaLogin(e.message);return}
@@ -236,6 +237,7 @@ document.addEventListener('click',function(e){var id=e.target.id;
   if(id==='lVolta')telaLogin();
   else if(id==='lNovo')pedirCodigo(localStorage.getItem(EM)||'');
   else if(id==='bPc')location.href='painel.html';
+  else if(id==='bPlan'&&D&&D.planilha)window.open(D.planilha,'_blank','noopener');
   else if(id==='bSair'&&confirm('Sair deste aparelho?')){localStorage.removeItem(TK);try{google.accounts.id.disableAutoSelect()}catch(x){}telaLogin()}});
 $('#fab').addEventListener('click',function(){abrir(null,view==='agenda'?diaSel:null)});
 $('#bRef').addEventListener('click',function(){if(!busy)carregar('Atualizado.')});

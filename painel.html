@@ -188,7 +188,7 @@ body.equipe #v-atribuicoes select{pointer-events:none;opacity:.65}body.equipe #n
 <header><div class="wrap">
   <div class="top">
     <div><h1>Coordenação da equipe</h1><div class="sub">Diretoria de Projetos · Defesa Civil de Petrópolis</div></div>
-    <div class="hbtns"><button id="bApp" hidden></button><button id="bPerm" hidden>Ativar avisos do app</button><button id="bWdg" hidden>Modo widget</button><button id="bCel">Versão celular</button><button id="bSair">Sair</button><button class="pri" id="bNova">+ Atribuir tarefa</button></div>
+    <div class="hbtns"><button id="bApp" hidden></button><button id="bPerm" hidden>Ativar avisos do app</button><button id="bWdg" hidden>Modo widget</button><button id="bPlan" hidden title="Abrir a planilha de respostas no Google Planilhas">Planilha ↗</button><button id="bCel">Versão celular</button><button id="bSair">Sair</button><button class="pri" id="bNova">+ Atribuir tarefa</button></div>
   </div>
   <nav id="nav"><a href="#painel">Painel</a><a href="#atribuicoes">Atribuições</a><a href="#calendario">Calendário</a><a href="#atividades">Atividades</a><a href="#importar" hidden>Importar respostas</a><a href="#equipe" hidden>Equipe e formulário</a></nav>
 </div></header>
@@ -1071,6 +1071,7 @@ const apiP=c=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;chars
 var papel='';
 function receber(d){papel=d.papel;if(d.listas&&d.listas.tipos)LISTAS=d.listas;const dir=papel==='diretor';document.body.classList.toggle('equipe',!dir);
   if(!dir&&(!location.hash||location.hash==='#painel'))location.replace('#atividades');
+  $('#bPlan').hidden=!(dir&&d.planilha);$('#bPlan').onclick=()=>window.open(d.planilha,'_blank','noopener');
   nomes=dir?d.equipe.slice():[d.nome];
   $('#bNova').textContent=dir?'+ Atribuir tarefa':'+ Nova atividade';
   const sub=document.querySelector('.top .sub');if(sub)sub.textContent='Diretoria de Projetos · Defesa Civil de Petrópolis · '+d.nome+(dir?' (diretor)':'');
