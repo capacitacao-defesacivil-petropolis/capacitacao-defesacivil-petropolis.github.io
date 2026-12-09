@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#163e74">
 <title>Diretoria de Projetos</title>
 <link rel="manifest" href="manifest.webmanifest">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -103,7 +104,7 @@ var brF=function(s){return s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'�
 var MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 var CORES=['#2f6fdb','#12957f','#8e44ad','#d97706','#0891b2'];
 var API='https://script.google.com/macros/s/AKfycbx-jvS4k4TiGZhyLcAo3uNeKgNuPmx7F6V3xiPJ6__QNQ1u_13j6IZ3JDmas7QMvKj-/exec';
-var TK='dp_token',EM='dp_email';
+var TK='dp_token',EM='dp_email',GID='1080393115376-onbma7olp8ceqotvv4pasht4gf1i4sbq.apps.googleusercontent.com';
 var tok=function(){return localStorage.getItem(TK)||''};
 (function(){var m=location.hash.match(/[#&]t=([^&]+)/);if(m){localStorage.setItem(TK,decodeURIComponent(m[1]));history.replaceState(null,'',location.pathname+location.search)}})();
 function api(q,corpo){var o=corpo?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(corpo)}:{};
@@ -161,10 +162,21 @@ function telaLogin(aviso,passo){D=null;mostrar(false);$('#quem').textContent='En
    '<label for="lCod">Código</label><input id="lCod" class="cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>'+
    (aviso?'<p class="late">'+esc(aviso)+'</p>':'')+'<button class="btn pri" id="lOk">Entrar</button>'+
    '<button type="button" class="lnk" id="lVolta">Usar outro e-mail</button> · <button type="button" class="lnk" id="lNovo">Mandar outro código</button></form>':
-   '<form class="card login" id="fEm"><h2>Entrar</h2><p class="mut">Digite o e-mail cadastrado na Diretoria de Projetos. Você recebe um código para entrar. Só precisa fazer isso uma vez neste aparelho.</p>'+
-   '<label for="lEm">E-mail</label><input id="lEm" type="email" autocomplete="email" required value="'+esc(em)+'">'+
-   (aviso?'<p class="late">'+esc(aviso)+'</p>':'')+'<button class="btn pri" id="lOk">Receber código</button></form>';
+   '<div class="card login"><h2>Entrar</h2><p class="mut">Use a sua conta Google, com o e-mail cadastrado na Diretoria. Só precisa fazer isso uma vez neste aparelho.</p>'+
+   (aviso?'<p class="late">'+esc(aviso)+'</p>':'')+'<div id="gbtn" style="min-height:44px;display:flex;justify-content:center;margin:16px 0 6px"></div>'+
+   '<details style="margin-top:14px"><summary class="lnk" style="cursor:pointer">Não consegue entrar com o Google? Receba um código por e-mail</summary>'+
+   '<form id="fEm"><label for="lEm">E-mail</label><input id="lEm" type="email" autocomplete="email" required value="'+esc(em)+'">'+
+   '<button class="btn" id="lOk" style="width:100%;margin-top:12px">Receber código</button></form></details></div>';
+  if(passo!=='codigo')botaoGoogle();
   var c=$('#lCod')||$('#lEm');if(c)c.focus()}
+function botaoGoogle(){var el=$('#gbtn');if(!el)return;
+  if(!(window.google&&google.accounts&&google.accounts.id)){setTimeout(botaoGoogle,300);return}
+  google.accounts.id.initialize({client_id:GID,callback:comGoogle,ux_mode:'popup',auto_select:false});
+  google.accounts.id.renderButton(el,{theme:'filled_blue',size:'large',text:'signin_with',shape:'pill',locale:'pt-BR',width:Math.min(320,el.clientWidth||320)})}
+function comGoogle(r){var el=$('#gbtn');if(el)el.innerHTML='<span class="mut">Entrando…</span>';
+  api(null,{acao:'google',credencial:r.credential}).then(function(d){localStorage.setItem(TK,d.t);if(d.email)localStorage.setItem(EM,d.email);
+    $('#main').innerHTML='<div class="load">Carregando suas atividades…</div>';carregar('Bem-vindo!')})
+   .catch(function(e){telaLogin(e.message)})}
 function pedirCodigo(email){var b=$('#lOk');if(b){b.disabled=true;b.textContent='Enviando…'}
   api('acao=entrar&email='+encodeURIComponent(email)).then(function(){localStorage.setItem(EM,email);telaLogin('','codigo')})
    .catch(function(e){telaLogin(e.message)})}
@@ -217,7 +229,7 @@ document.addEventListener('click',function(e){var id=e.target.id;
   if(id==='lVolta')telaLogin();
   else if(id==='lNovo')pedirCodigo(localStorage.getItem(EM)||'');
   else if(id==='bPc')location.href='painel.html';
-  else if(id==='bSair'&&confirm('Sair deste aparelho?')){localStorage.removeItem(TK);telaLogin()}});
+  else if(id==='bSair'&&confirm('Sair deste aparelho?')){localStorage.removeItem(TK);try{google.accounts.id.disableAutoSelect()}catch(x){}telaLogin()}});
 $('#fab').addEventListener('click',function(){abrir(null,view==='agenda'?diaSel:null)});
 $('#bRef').addEventListener('click',function(){if(!busy)carregar('Atualizado.')});
 carregar();
