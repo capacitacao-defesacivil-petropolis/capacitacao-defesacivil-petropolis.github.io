@@ -153,6 +153,7 @@ ol li{margin-bottom:8px}
 .nh{display:flex;gap:12px;align-items:center}
 #aNuc{position:relative}
 .resp{display:flex;flex-wrap:wrap;gap:6px}
+.qn{font-size:14px;font-weight:600;color:var(--c);margin:2px 0}
 .rchip{display:inline-flex;align-items:center;gap:2px;padding:2px 4px 2px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);font-weight:600;font-size:14px}
 .rx{min-height:0;height:22px;width:22px;padding:0;border:0;border-radius:50%;background:transparent;font-size:16px;line-height:1;color:var(--mut)}
 .rx:hover{background:var(--line);color:var(--ink)}
@@ -427,7 +428,7 @@ function grupoDe(v){v=String(v||'');const m=movidas[v];if(m&&typeof NUC!=='undef
 function gruposEf(){const m=new Map();listas().atribuicoes.forEach(g=>g.itens.forEach(t=>{const v=vinc(g.grupo,t),k=grupoDe(v);if(!m.has(k))m.set(k,[]);m.get(k).push({v,t})}));return [...m].map(([grupo,its])=>({grupo,its}))}
 function opTipos(sel){const L=listas().tipos,x=sel&&!L.includes(sel)?[sel]:[];return '<option value="">—</option>'+[...L,...x].map(t=>`<option${t===sel?' selected':''}>${esc(t)}</option>`).join('')}
 function opVinc(sel){const G=gruposEf().map(g=>({grupo:g.grupo,itens:g.its})),todos=G.flatMap(g=>g.itens.map(x=>x.v));
-  return '<option value="">Sem vínculo</option>'+G.map(g=>`<optgroup label="${esc(g.grupo)}">${g.itens.map(({v,t})=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`).join('')}</optgroup>`).join('')+(sel&&!todos.includes(sel)?`<option selected>${esc(sel)}</option>`:'')}
+  return '<option value="">Sem vínculo</option>'+G.map(g=>`<optgroup label="${esc(rotNuc(g.grupo))}">${g.itens.map(({v,t})=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`).join('')}</optgroup>`).join('')+(sel&&!todos.includes(sel)?`<option selected>${esc(sel)}</option>`:'')}
 const cor=p=>{const i=(EQT||nomes).findIndex(n=>norm(n)===norm(p));return i<0?'var(--p0)':'var(--p'+(i+1)+')'};
 const atrasada=it=>it.status!=='Concluída'&&it.entrega&&it.entrega<hoje();
 const canon=p=>nomes.find(n=>norm(n)===norm(p))||String(p||'').trim();
@@ -451,7 +452,7 @@ function rPainel(){const[a,b]=periodo(),L=itens(),inP=s=>s&&s>=a&&s<=b,t=hoje(),
   $('#kpis').innerHTML=[[ab.filter(i=>i.status==='Em andamento').length,'em andamento agora'],[conc.length,'entregues no período'],[prox.length,'prazos nos próximos 7 dias']].map(([n,l])=>`<div class="card kpi"><b>${n}</b><span>${l}</span></div>`).join('');
   const G=[...listas().atribuicoes.map(g=>g.grupo),'Sem vínculo'],lin=G.map(g=>{const f=i=>(grupoDe(i.atribuicao)||'Sem vínculo')===g;return{g,c:conc.filter(f).length,e:ab.filter(i=>i.status==='Em andamento'&&f(i)).length}}).filter(x=>x.c||x.e);
   const mx=Math.max(1,...lin.map(x=>x.c));
-  $('#porNuc').innerHTML=lin.length?lin.map(x=>`<div class="nm" data-vin="${x.g==='Sem vínculo'?'-':'g:'+esc(x.g)}" style="cursor:pointer">${esc(x.g)}</div><div class="tr"><i style="--c:${corGrupo(x.g)};width:${x.c/mx*100}%"></i></div><div class="q"><b>${x.c}</b> entregue${x.c===1?'':'s'} · ${x.e} em andamento</div>`).join(''):'<p class="mut" style="grid-column:1/-1;margin:0">Ainda não há atividades vinculadas a atribuições neste período. Escolha a atribuição ao criar ou editar uma atividade.</p>';
+  $('#porNuc').innerHTML=lin.length?lin.map(x=>`<div class="nm" data-vin="${x.g==='Sem vínculo'?'-':'g:'+esc(x.g)}" style="cursor:pointer">${esc(x.g)}${(()=>{const n=NUC.find(y=>y.nome===x.g),q=n?quemNuc(n.id):'';return q?`<small>${esc(q)}</small>`:''})()}</div><div class="tr"><i style="--c:${corGrupo(x.g)};width:${x.c/mx*100}%"></i></div><div class="q"><b>${x.c}</b> entregue${x.c===1?'':'s'} · ${x.e} em andamento</div>`).join(''):'<p class="mut" style="grid-column:1/-1;margin:0">Ainda não há atividades vinculadas a atribuições neste período. Escolha a atribuição ao criar ou editar uma atividade.</p>';
   $('#pTocando').textContent=eq?'O que você está tocando':'O que cada um está tocando';
   const pessoas=eq?nomes.slice(0,1):[...nomes,...[...new Set(L.map(i=>i.pessoa))].filter(p=>!nomes.some(n=>norm(n)===norm(p)))];
   $('#pess').innerHTML=pessoas.map(p=>{const m=ab.filter(i=>norm(i.pessoa)===norm(p)).sort((x,y)=>(x.status==='Em andamento'?0:1)-(y.status==='Em andamento'?0:1)||((x.entrega||'9')<(y.entrega||'9')?-1:1));
@@ -487,7 +488,7 @@ function rMes(){const[y,m]=calM.split('-').map(Number),f=new Date(y,m-1,1),t=hoj
   $('#agenda').innerHTML=dias.length?dias.map(d=>`<div class="card" style="margin-bottom:10px;padding:14px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 class="${d===t?'okc':''}">${brF(d)}</h3><button class="tog" data-d="${d}">+ Tarefa</button></div><div class="grid" style="gap:6px">${ord(porDia[d]).map(chip).join('')}</div></div>`).join(''):'<p class="mut">Nenhuma tarefa com prazo neste mês.</p><button class="pri" data-d="'+t+'">+ Atribuir tarefa</button>'}
 
 /* ---------- lista ---------- */
-function rLista(){{const fv=$('#fVin'),cur=fv.value,G=gruposEf().map(g=>({grupo:g.grupo,itens:g.its}));fv.innerHTML='<option value="">Todas</option><option value="-">Sem vínculo</option>'+G.map(g=>`<optgroup label="${esc(g.grupo)}"><option value="g:${esc(g.grupo)}">Todo o grupo: ${esc(g.grupo)}</option>${g.itens.map(({v,t})=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}</optgroup>`).join('');fv.value=cur;if(fv.value!==cur)fv.value=''}
+function rLista(){{const fv=$('#fVin'),cur=fv.value,G=gruposEf().map(g=>({grupo:g.grupo,itens:g.its}));fv.innerHTML='<option value="">Todas</option><option value="-">Sem vínculo</option>'+G.map(g=>`<optgroup label="${esc(rotNuc(g.grupo))}"><option value="g:${esc(g.grupo)}">Todo o grupo: ${esc(g.grupo)}</option>${g.itens.map(({v,t})=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}</optgroup>`).join('');fv.value=cur;if(fv.value!==cur)fv.value=''}
   const q=norm($('#fBusca').value),p=$('#fPes').value,s=$('#fSt').value,vn=$('#fVin').value;
   const L=itens().filter(i=>(!q||norm(i.titulo+' '+i.descricao).includes(q))&&(!p||norm(i.pessoa)===norm(p))&&(!s||(s==='atr'?atrasada(i):i.status===s))&&(!vn||(vn==='-'?!i.atribuicao:vn.startsWith('g:')?grupoDe(i.atribuicao)===vn.slice(2):i.atribuicao===vn))).sort((a,b)=>(a.entrega||'9')<(b.entrega||'9')?-1:1);
   $('#lCount').textContent=L.length+' de '+itens().length+' atividades';
@@ -820,6 +821,10 @@ $('#pBx').addEventListener('click',async()=>{const msg=$('#pMsg');$('#pBx').disa
 /* ---------- atribuições (regimento) ---------- */
 let nucleos={coord:'Você'},modoCont=false,movidas={},apoios=[];
 const respDe=id=>{const v=nucleos[id];return (Array.isArray(v)?v:v?[v]:[]).filter(Boolean)};
+var nomeDir='';
+function nomeResp(x){if(x!=='Você'||!nomeDir)return x;return (typeof papel!=='undefined'&&papel&&papel!=='diretor')?nomeDir+' (diretor)':'Você ('+nomeDir+')'}
+const quemNuc=id=>respDe(id).map(nomeResp).join(', ');
+function rotNuc(nome){const n=typeof NUC!=='undefined'&&NUC.find(x=>x.nome===nome),q=n?quemNuc(n.id):'';return q?nome+' — '+q:nome}
 const SV={
  coord:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
  nudec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><circle cx="12" cy="13.5" r="2"/><path d="M8.5 20c0-2 1.6-3.2 3.5-3.2s3.5 1.2 3.5 3.2"/></svg>',
@@ -847,17 +852,17 @@ const CARGOS=[
  {t:'Competências gerais da SEMPDEC em capacitação e treinamento',a:'Art. 11',l:'O que a Secretaria como um todo deve fazer nessa área.',i:['Elaborar e executar programas de estudo, capacitação, aperfeiçoamento, especialização e treinamento de pessoal para as atividades de Defesa Civil.','Capacitar profissionais para ações específicas em Proteção e Defesa Civil, da prevenção à recuperação.','Promover, de forma contínua, treinamentos e cursos de administração de pontos de apoio e abrigos para o grupamento e voluntários.','Realizar treinamentos de socorro e emergência para voluntários e demais instituições, fortalecendo a capacidade de resposta da comunidade.']}];
 async function salvarCfg(){if(papel!=='diretor')return;try{await apiP({acao:'config',t:tok(),c:{nucleos,movidas,apoios}})}catch(e){aviso('Não foi possível salvar: '+e.message)}}
 function rAtrib(){const ops=['Você',...nomes];
-  $('#aOrg').innerHTML=NUC.map(n=>`<div><div class="onode" style="--c:${n.cor}">${esc(n.nome)}<small>${esc(respDe(n.id).join(', ')||'responsável a definir')}</small></div></div>`).join('');
+  $('#aOrg').innerHTML=NUC.map(n=>`<div><div class="onode" style="--c:${n.cor}">${esc(n.nome)}<small>${esc(quemNuc(n.id)||'responsável a definir')}</small></div></div>`).join('');
   const TODOS=NUC.flatMap(n=>n.itens.map(t=>({v:vinc(n.nome,t),t,orig:n.id})));
   $('#aNuc').innerHTML=NUC.map(n=>{const rs=respDe(n.id),pe=rs.filter(x=>x!=='Você'),eq=pe.length?itens().filter(i=>pe.some(x=>norm(x)===norm(i.pessoa))):null;
     const st=eq?`<div class="nst"><span><b>${eq.filter(i=>i.status==='Em andamento').length}</b> em andamento</span><span><b class="${eq.filter(atrasada).length?'late':''}">${eq.filter(atrasada).length}</b> atrasadas</span><span><b>${eq.filter(i=>i.status==='Concluída').length}</b> concluídas</span></div>`:'';
     const meus=TODOS.filter(x=>(movidas[x.v]||x.orig)===n.id),apoio=apoios.filter(a=>a.apoio===n.id);
-    return `<article class="nuc" style="--c:${n.cor}" data-nucid="${n.id}"><div class="nh"><span class="ico">${SV[n.id]}</span><div><h3>${esc(n.nome)}</h3><span class="small mut">${esc(n.art)}${n.sub?' · '+esc(n.sub):''}</span></div></div>
-    <div><label for="r-${n.id}">${rs.length>1?'Responsáveis':'Responsável'}</label><div class="resp">${rs.map(x=>`<span class="rchip">${esc(x)}<button type="button" class="rx" data-rx="${n.id}" data-rp="${esc(x)}" aria-label="Tirar ${esc(x)} da supervisão" title="Tirar da supervisão">×</button></span>`).join('')||'<span class="small mut">A definir</span>'}</div><select id="r-${n.id}" data-nuc="${n.id}" style="margin-top:8px"><option value="">+ Adicionar pessoa</option>${ops.filter(o=>!rs.includes(o)).map(o=>`<option>${esc(o)}</option>`).join('')}</select></div>${st}
+    return `<article class="nuc" style="--c:${n.cor}" data-nucid="${n.id}"><div class="nh"><span class="ico">${SV[n.id]}</span><div><h3>${esc(n.nome)}</h3>${quemNuc(n.id)?`<div class="qn">${esc(quemNuc(n.id))}</div>`:''}<span class="small mut">${esc(n.art)}${n.sub?' · '+esc(n.sub):''}</span></div></div>
+    <div><label for="r-${n.id}">${rs.length>1?'Responsáveis':'Responsável'}</label><div class="resp">${rs.map(x=>`<span class="rchip">${esc(nomeResp(x))}<button type="button" class="rx" data-rx="${n.id}" data-rp="${esc(x)}" aria-label="Tirar ${esc(x)} da supervisão" title="Tirar da supervisão">×</button></span>`).join('')||'<span class="small mut">A definir</span>'}</div><select id="r-${n.id}" data-nuc="${n.id}" style="margin-top:8px"><option value="">+ Adicionar pessoa</option>${ops.filter(o=>!rs.includes(o)).map(o=>`<option>${esc(o)}</option>`).join('')}</select></div>${st}
     ${(()=>{const k=itens().filter(i=>grupoDe(i.atribuicao)===n.nome).length;return k?`<p class="nvin"><button type="button" class="vc" data-vin="g:${esc(n.nome)}">${k}</button> atividade${k>1?'s':''} vinculada${k>1?'s':''} a este núcleo</p>`:''})()}
     <ul class="att">${meus.map(({v,t,orig})=>{const k=itens().filter(i=>i.atribuicao===v).length,de=orig!==n.id?NUC.find(x=>x.id===orig):null,ap=apoios.filter(a=>a.item===v);
-      return `<li data-item="${esc(v)}"${/^Durante a contingência/.test(t)?' class="cont"':''}>${esc(t)}${k?`<button type="button" class="vc" data-vin="${esc(v)}" title="Ver as atividades">${k}</button>`:''}<button type="button" class="imenu" data-imenu="${esc(v)}" title="Mover ou pedir apoio de outra supervisão">⇄</button>${de?`<span class="veio">veio de ${esc(de.nome)}</span>`:''}${ap.map(a=>{const o=NUC.find(x=>x.id===a.apoio);return o?`<span class="ach" style="--a:${o.cor}" title="${esc(a.nota||'')}">🤝 apoio: ${esc(o.nome)}</span>`:''}).join('')}</li>`}).join('')||'<li class="mut">Nenhuma atribuição aqui.</li>'}</ul>
-    ${apoio.length?`<div class="apoiando" data-apoiando="${n.id}"><b>Apoiando outras supervisões</b><ul style="margin:0;padding:0">${apoio.map(a=>{const d=NUC.find(x=>x.id===nucDe(a.item));return `<li>${esc(a.item.split(' · ').slice(1).join(' · '))}${d?` <span class="small mut">(${esc(d.nome)})</span>`:''}${a.nota?`<div class="small mut">${esc(a.nota)}</div>`:''}</li>`}).join('')}</ul></div>`:''}
+      return `<li data-item="${esc(v)}"${/^Durante a contingência/.test(t)?' class="cont"':''}>${esc(t)}${k?`<button type="button" class="vc" data-vin="${esc(v)}" title="Ver as atividades">${k}</button>`:''}<button type="button" class="imenu" data-imenu="${esc(v)}" title="Mover ou pedir apoio de outra supervisão">⇄</button>${de?`<span class="veio">veio de ${esc(rotNuc(de.nome))}</span>`:''}${ap.map(a=>{const o=NUC.find(x=>x.id===a.apoio);return o?`<span class="ach" style="--a:${o.cor}" title="${esc(a.nota||'')}">🤝 apoio: ${esc(rotNuc(o.nome))}</span>`:''}).join('')}</li>`}).join('')||'<li class="mut">Nenhuma atribuição aqui.</li>'}</ul>
+    ${apoio.length?`<div class="apoiando" data-apoiando="${n.id}"><b>Apoiando outras supervisões</b><ul style="margin:0;padding:0">${apoio.map(a=>{const d=NUC.find(x=>x.id===nucDe(a.item));return `<li>${esc(a.item.split(' · ').slice(1).join(' · '))}${d?` <span class="small mut">(${esc(rotNuc(d.nome))})</span>`:''}${a.nota?`<div class="small mut">${esc(a.nota)}</div>`:''}</li>`}).join('')}</ul></div>`:''}
     <button type="button" class="atb" data-nucp="${n.id}">+ Atribuir tarefa a este núcleo</button></article>`}).join('');
   requestAnimationFrame(desenharApoios);
   const L=modoCont?CON:EST;
@@ -885,12 +890,12 @@ if(window.ResizeObserver)new ResizeObserver(()=>desenharApoios()).observe(docume
 addEventListener('resize',()=>desenharApoios());
 function janelaApoio(v){let ov=$('#ovAp');if(!ov){ov=document.createElement('div');ov.className='ov';ov.id='ovAp';ov.innerHTML='<div class="dlg" id="apDlg" style="max-width:560px"></div>';document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.hidden=true})}
   const atual=nucDe(v),n0=NUC.find(x=>x.id===atual),texto=v.split(' · ').slice(1).join(' · '),ap=apoios.filter(a=>a.item===v),orig=NUC.find(x=>x.nome===v.split(' · ')[0]);
-  const opN=ex=>NUC.filter(x=>!ex.includes(x.id)).map(x=>`<option value="${x.id}">${esc(x.nome)}</option>`).join('');
-  $('#apDlg').innerHTML=`<h2 style="margin:0">Atribuição</h2><p style="margin:6px 0 0">${esc(texto)}</p><p class="small mut" style="margin:4px 0 0">Hoje com: <b>${esc(n0?n0.nome:'—')}</b>${orig&&n0&&orig.id!==n0.id?` · no regimento: ${esc(orig.nome)}`:''}</p>
+  const opN=ex=>NUC.filter(x=>!ex.includes(x.id)).map(x=>`<option value="${x.id}">${esc(rotNuc(x.nome))}</option>`).join('');
+  $('#apDlg').innerHTML=`<h2 style="margin:0">Atribuição</h2><p style="margin:6px 0 0">${esc(texto)}</p><p class="small mut" style="margin:4px 0 0">Hoje com: <b>${esc(n0?rotNuc(n0.nome):'—')}</b>${orig&&n0&&orig.id!==n0.id?` · no regimento: ${esc(orig.nome)}`:''}</p>
     <div class="card" style="margin-top:14px"><h3>Passar para outra supervisão</h3><div class="row" style="margin-top:8px;flex-wrap:nowrap"><select id="apMover" style="flex:1"><option value="">Escolha a supervisão</option>${opN([atual])}</select><button type="button" class="pri" id="apMoverOk">Passar</button></div>
-    ${orig&&n0&&orig.id!==n0.id?`<button type="button" id="apVoltar" style="margin-top:8px">Devolver para ${esc(orig.nome)}</button>`:''}</div>
-    <div class="card" style="margin-top:12px"><h3>Apoio de outra supervisão</h3><p class="small mut" style="margin:4px 0 8px">A atribuição continua com ${esc(n0?n0.nome:'')}, e outra supervisão ajuda. Aparece como uma linha ligando as duas.</p>
-    ${ap.length?`<ul class="plain" style="margin-bottom:10px">${ap.map(a=>{const o=NUC.find(x=>x.id===a.apoio);return `<li><span class="ach" style="--a:${o?o.cor:'#888'}">🤝 ${esc(o?o.nome:a.apoio)}</span>${a.nota?` <span class="small mut">${esc(a.nota)}</span>`:''}<button type="button" data-tirar="${esc(a.apoio)}" style="margin-left:auto">Tirar</button></li>`}).join('')}</ul>`:''}
+    ${orig&&n0&&orig.id!==n0.id?`<button type="button" id="apVoltar" style="margin-top:8px">Devolver para ${esc(rotNuc(orig.nome))}</button>`:''}</div>
+    <div class="card" style="margin-top:12px"><h3>Apoio de outra supervisão</h3><p class="small mut" style="margin:4px 0 8px">A atribuição continua com ${esc(n0?rotNuc(n0.nome):'')}, e outra supervisão ajuda. Aparece como uma linha ligando as duas.</p>
+    ${ap.length?`<ul class="plain" style="margin-bottom:10px">${ap.map(a=>{const o=NUC.find(x=>x.id===a.apoio);return `<li><span class="ach" style="--a:${o?o.cor:'#888'}">🤝 ${esc(o?rotNuc(o.nome):a.apoio)}</span>${a.nota?` <span class="small mut">${esc(a.nota)}</span>`:''}<button type="button" data-tirar="${esc(a.apoio)}" style="margin-left:auto">Tirar</button></li>`}).join('')}</ul>`:''}
     <div class="row" style="flex-wrap:wrap"><select id="apQuem" style="flex:1 1 200px"><option value="">Quem apoia</option>${opN([atual,...ap.map(a=>a.apoio)])}</select><input id="apNota" placeholder="Como ajuda (opcional)" style="flex:2 1 220px"><button type="button" class="pri" id="apOk">Ligar</button></div></div>
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" id="apFechar">Fechar</button></div>`;
   ov.hidden=false;
@@ -1134,7 +1139,7 @@ async function lerJ(r){const t=await r.text();let d;try{d=JSON.parse(t)}catch(x)
 const apiG=q=>fetch(API+'?'+q).then(lerJ);
 const apiP=c=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(c)}).then(lerJ);
 var papel='';
-function receber(d){papel=d.papel;if(d.listas&&d.listas.tipos)LISTAS=d.listas;const dir=papel==='diretor';document.body.classList.toggle('equipe',!dir);
+function receber(d){papel=d.papel;nomeDir=d.diretor||(d.papel==='diretor'?d.nome:'');if(d.listas&&d.listas.tipos)LISTAS=d.listas;const dir=papel==='diretor';document.body.classList.toggle('equipe',!dir);
   if(!dir&&(!location.hash||location.hash==='#painel'))location.replace('#atividades');
   $('#bPlan').hidden=!(dir&&d.planilha);$('#bPlan').onclick=()=>window.open(d.planilha,'_blank','noopener');
   nomes=dir?d.equipe.slice():[d.nome];EQT=d.equipe.slice();
