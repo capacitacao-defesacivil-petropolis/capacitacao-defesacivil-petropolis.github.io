@@ -479,7 +479,7 @@ function rCal(){calM=calRef.slice(0,7);const[a,b]=intervalo(calTipo,calRef),mes=
     $('#cAlt').innerHTML=(calTipo==='dia'?`<div class="row" style="justify-content:flex-end;margin-bottom:12px"><button class="pri" data-d="${calRef}">+ Adicionar tarefa neste dia</button></div>`:'')+(longo?`<div class="row" style="justify-content:flex-end;margin-bottom:12px"><button id="cModo">${calCompleto?'Ver resumo':'Ver calendário completo'}</button></div>`:'')+(longo&&!calCompleto?resumoHtml(calTipo,calRef):repHtml(calTipo,calRef,false))}}
 function rMes(){const[y,m]=calM.split('-').map(Number),f=new Date(y,m-1,1),t=hoje();
   $('#cTit').textContent=MES[m-1]+' '+y;
-  $('#cFil').innerHTML=(EQT||nomes).map(n=>`<button class="tog" data-p="${esc(n)}" aria-pressed="${!ocultos.has(norm(n))}"><span class="dot" style="--c:${cor(n)}"></span>${esc(n)}</button>`).join('');
+  $('#cFil').innerHTML=[...DIRS.filter(n=>!(EQT||nomes).includes(n)),...(EQT||nomes)].map(n=>`<button class="tog" data-p="${esc(n)}" aria-pressed="${!ocultos.has(norm(n))}"><span class="dot" style="--c:${cor(n)}"></span>${esc(n===meuNome?'Você ('+n+')':n)}</button>`).join('');
   const L=itensCal().filter(i=>!ocultos.has(norm(i.pessoa))),porDia={};
   L.forEach(i=>{const d=i.entrega||i.concluidaEm||i.inicio;if(d)(porDia[d]=porDia[d]||[]).push(i)});
   const chip=i=>`<button type="button" class="chip ${i.status==='Concluída'?'done':''} ${atrasada(i)?'atr':''}" style="--c:${cor(i.pessoa)}" data-id="${esc(i.id)}" title="${esc(i.pessoa+': '+(hs(i)?hs(i)+' ':'')+i.titulo)}">${hs(i)?'<b>'+esc(i.horaIni||hs(i))+'</b> ':''}${esc(i.titulo)}</button>`;
@@ -825,7 +825,7 @@ $('#pBx').addEventListener('click',async()=>{const msg=$('#pMsg');$('#pBx').disa
 /* ---------- atribuições (regimento) ---------- */
 let nucleos={coord:'Você'},modoCont=false,movidas={},apoios=[];
 const respDe=id=>{const v=nucleos[id];return (Array.isArray(v)?v:v?[v]:[]).filter(Boolean)};
-var nomeDir='',meuNome='';
+var nomeDir='',meuNome='',DIRS=[];
 const opEu=()=>meuNome?`<option value="${esc(meuNome)}">Você (${esc(meuNome)})</option>`:'';
 function nomeResp(x){if(x!=='Você'||!nomeDir)return x;return (typeof papel!=='undefined'&&papel&&papel!=='diretor')?nomeDir+' (diretor)':'Você ('+nomeDir+')'}
 const quemNuc=id=>respDe(id).map(nomeResp).join(', ');
@@ -1149,7 +1149,7 @@ function receber(d){papel=d.papel;nomeDir=d.diretor||(d.papel==='diretor'?d.nome
   if(!dir&&(!location.hash||location.hash==='#painel'))location.replace('#atividades');
   const fu=(d.config&&d.config.formUrl)||formUrl,lk=[];if(fu)lk.push(`<a href="${esc(fu)}" target="_blank" rel="noopener">📝 Formulário de atividades ↗</a>`);if(dir&&d.planilha)lk.push(`<a href="${esc(d.planilha)}" target="_blank" rel="noopener">📊 Planilha de respostas ↗</a>`);
   $('#rod').innerHTML=lk.join('')+'<span class="small mut" style="margin-left:auto">Diretoria de Projetos · Defesa Civil de Petrópolis</span>';
-  nomes=dir?d.equipe.slice():[d.nome];meuNome=dir?d.nome:'';EQT=d.equipe.slice();
+  nomes=dir?d.equipe.slice():[d.nome];meuNome=dir?d.nome:'';DIRS=Array.isArray(d.diretores)?d.diretores:(nomeDir?[nomeDir]:[]);EQT=d.equipe.slice();
   AGENDA=!dir&&Array.isArray(d.agenda)?d.agenda.map(i=>({...i,descricao:'',inicio:i.inicio||null,entrega:i.entrega||null,horaIni:i.horaIni||null,horaFim:i.horaFim||null,concluidaEm:i.concluidaEm||null,origem:'formulario'})):null;
   $('#bNova').textContent=dir?'+ Atribuir tarefa':'+ Nova atividade';
   const sub=document.querySelector('.top .sub');if(sub)sub.textContent='Diretoria de Projetos · Defesa Civil de Petrópolis · '+d.nome+(dir?' (diretor)':'');
