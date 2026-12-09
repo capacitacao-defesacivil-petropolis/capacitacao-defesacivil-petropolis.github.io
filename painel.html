@@ -52,7 +52,9 @@ label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
 .barras .tr i{display:block;height:100%;border-radius:7px;background:var(--c)}
 .barras .q{font-size:14px;white-space:nowrap;color:var(--mut)}.barras .q b{color:var(--ink);font-size:16px}
 .toca{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
-.toca li{display:flex;justify-content:space-between;gap:10px;cursor:pointer}.toca li span:first-child{min-width:0}
+.toca li{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;cursor:pointer}.toca li>span:first-child{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.toca li>span:last-child{flex:none;padding-top:2px}
+.plain li>span:first-child,.plain li>.who{min-width:0;overflow-wrap:anywhere}.plain li>.nowrap{flex:none}
+.people .card{min-width:0;overflow:hidden}
 .toca .st{font-size:12px;color:var(--mut)}
 .people{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c,var(--p0));flex:none}
