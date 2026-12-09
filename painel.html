@@ -501,7 +501,7 @@ function rLista(){{const fv=$('#fVin'),cur=fv.value,G=gruposEf().map(g=>({grupo:
 
 /* ---------- navegação ---------- */
 function render(){if(typeof rWidget==='function'&&modoWidget)rWidget();if(typeof mostrarRep==='function'&&!$('#ovVer').hidden)mostrarRep();$('#demoBan').hidden=!(demo&&!reais.length);
-  $('#fPes').innerHTML='<option value="">Todos</option>'+nomes.map(n=>`<option>${esc(n)}</option>`).join('');
+  $('#fPes').innerHTML='<option value="">Todos</option>'+opEu()+nomes.map(n=>`<option>${esc(n)}</option>`).join('');
   if(view==='painel')rPainel();else if(view==='calendario')rCal();else if(view==='atividades')rLista();else if(view==='atribuicoes')rAtrib()}
 function rota(){const v=location.hash.slice(1);view=['painel','atribuicoes','calendario','atividades','importar','equipe'].includes(v)?v:'painel';
   document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='v-'+view);
@@ -513,7 +513,7 @@ addEventListener('hashchange',rota);
 let atual=null;
 function abrir(it){atual=it||null;const v=it||{};
   $('#dTit').textContent=it?'Editar atividade':'Atribuir tarefa';
-  $('#dPes').innerHTML=[...new Set([...nomes,v.pessoa].filter(Boolean))].map(n=>`<option>${esc(n)}</option>`).join('');
+  $('#dPes').innerHTML=opEu()+[...new Set([...nomes,v.pessoa].filter(x=>x&&x!==meuNome))].map(n=>`<option>${esc(n)}</option>`).join('');
   $('#dTitulo').value=v.titulo||'';$('#dLink').value=v.link||'';mostraLink();$('#dTipo').innerHTML=opTipos(v.tipo||'');$('#dAtr').innerHTML=opVinc(v.atribuicao||'');$('#dPes').value=v.pessoa||nomes[0];$('#dSt').value=v.status||'A fazer';$('#dDesc').value=v.descricao||'';
   $('#dIni').value=v.inicio||hoje();$('#dEnt').value=v.entrega||'';$('#dHi').value=v.horaIni||'';$('#dHf').value=v.horaFim||'';$('#dConc').value=v.concluidaEm||'';
   $('#dConcBox').hidden=$('#dSt').value!=='Concluída';$('#dDel').hidden=true;$('#dTitulo').readOnly=false;$('#dPes').disabled=false;$('#dDel').textContent='Excluir';
@@ -825,7 +825,8 @@ $('#pBx').addEventListener('click',async()=>{const msg=$('#pMsg');$('#pBx').disa
 /* ---------- atribuições (regimento) ---------- */
 let nucleos={coord:'Você'},modoCont=false,movidas={},apoios=[];
 const respDe=id=>{const v=nucleos[id];return (Array.isArray(v)?v:v?[v]:[]).filter(Boolean)};
-var nomeDir='';
+var nomeDir='',meuNome='';
+const opEu=()=>meuNome?`<option value="${esc(meuNome)}">Você (${esc(meuNome)})</option>`:'';
 function nomeResp(x){if(x!=='Você'||!nomeDir)return x;return (typeof papel!=='undefined'&&papel&&papel!=='diretor')?nomeDir+' (diretor)':'Você ('+nomeDir+')'}
 const quemNuc=id=>respDe(id).map(nomeResp).join(', ');
 function rotNuc(nome){const n=typeof NUC!=='undefined'&&NUC.find(x=>x.nome===nome),q=n?quemNuc(n.id):'';return q?nome+' — '+q:nome}
@@ -914,7 +915,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-imenu]');i
 document.addEventListener('change',e=>{const sl=e.target.closest('[data-nuc]');if(!sl)return;if(!sl.value)return;nucleos={...nucleos,[sl.dataset.nuc]:[...respDe(sl.dataset.nuc),sl.value]};salvarCfg();rAtrib()});
 document.addEventListener('click',e=>{const m=e.target.closest('[data-modo]');if(m){modoCont=m.dataset.modo==='1';rAtrib();return}
   const vc=e.target.closest('[data-vin]');if(vc){location.hash='atividades';setTimeout(()=>{rLista();$('#fVin').value=vc.dataset.vin;rLista()},0);return}
-  const b=e.target.closest('[data-nucp]');if(b){const n=NUC.find(x=>x.id===b.dataset.nucp),p=respDe(n.id).find(x=>nomes.includes(x));abrir();if(p&&nomes.includes(p))$('#dPes').value=p;$('#dDesc').value='Núcleo: '+n.nome}});
+  const b=e.target.closest('[data-nucp]');if(b){const n=NUC.find(x=>x.id===b.dataset.nucp),p=respDe(n.id).map(x=>x==='Você'?meuNome:x).find(x=>x&&(nomes.includes(x)||x===meuNome));abrir();if(p)$('#dPes').value=p;$('#dDesc').value='Núcleo: '+n.nome}});
 
 /* ---------- e-mails ---------- */
 let emails=['','',''],emailDir='';
@@ -1147,7 +1148,7 @@ function receber(d){papel=d.papel;nomeDir=d.diretor||(d.papel==='diretor'?d.nome
   if(!dir&&(!location.hash||location.hash==='#painel'))location.replace('#atividades');
   const fu=(d.config&&d.config.formUrl)||formUrl,lk=[];if(fu)lk.push(`<a href="${esc(fu)}" target="_blank" rel="noopener">📝 Formulário de atividades ↗</a>`);if(dir&&d.planilha)lk.push(`<a href="${esc(d.planilha)}" target="_blank" rel="noopener">📊 Planilha de respostas ↗</a>`);
   $('#rod').innerHTML=lk.join('')+'<span class="small mut" style="margin-left:auto">Diretoria de Projetos · Defesa Civil de Petrópolis</span>';
-  nomes=dir?d.equipe.slice():[d.nome];EQT=d.equipe.slice();
+  nomes=dir?d.equipe.slice():[d.nome];meuNome=dir?d.nome:'';EQT=d.equipe.slice();
   AGENDA=!dir&&Array.isArray(d.agenda)?d.agenda.map(i=>({...i,descricao:'',inicio:i.inicio||null,entrega:i.entrega||null,horaIni:i.horaIni||null,horaFim:i.horaFim||null,concluidaEm:i.concluidaEm||null,origem:'formulario'})):null;
   $('#bNova').textContent=dir?'+ Atribuir tarefa':'+ Nova atividade';
   const sub=document.querySelector('.top .sub');if(sub)sub.textContent='Diretoria de Projetos · Defesa Civil de Petrópolis · '+d.nome+(dir?' (diretor)':'');
