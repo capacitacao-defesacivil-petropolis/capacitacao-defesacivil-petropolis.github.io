@@ -120,7 +120,8 @@ var porData=function(a,b){return (a.entrega||'9')<(b.entrega||'9')?-1:1};
 function toast(t){var e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},3500)}
 function item(i){var dir=D.papel==='diretor';
   var meta=[dir||i.pessoa!==D.nome?i.pessoa:'',i.tipo||'',i.status==='Concluída'?'Concluída':atrasada(i)?'Atrasada':i.status,i.horaIni?(i.horaIni+(i.horaFim?'–'+i.horaFim:'')):''].filter(Boolean).join(' · ');
-  return '<button type="button" class="it'+(atrasada(i)?' atr':'')+(i.status==='Concluída'?' done':'')+'" style="--c:'+cor(i.pessoa)+'" data-id="'+esc(i.id)+'"><span class="tx"><b>'+esc(i.titulo)+'</b><span class="meta">'+esc(meta)+'</span></span><span class="dt'+(atrasada(i)?' late':'')+'">'+esc(i.entrega?br(i.entrega):'sem prazo')+'</span></button>'}
+  return '<button type="button" class="it'+(atrasada(i)?' atr':'')+(i.status==='Concluída'?' done':'')+'" style="--c:'+cor(i.pessoa)+'" data-id="'+esc(i.id)+'"><span class="tx"><b>'+esc(i.titulo)+(linkOk(i.link)?' 📎':'')+'</b><span class="meta">'+esc(meta)+'</span></span><span class="dt'+(atrasada(i)?' late':'')+'">'+esc(i.entrega?br(i.entrega):'sem prazo')+'</span></button>'}
+var linkOk=function(u){u=String(u||'').trim();return /^https:\/\//i.test(u)?u:''};
 function lista(arr,vazio){return arr.length?arr.map(item).join(''):'<div class="vazio">'+vazio+'</div>'}
 function rHoje(){var t=hoje(),L=D.atividades,ab=L.filter(function(i){return i.status!=='Concluída'});
   var atr=ab.filter(atrasada).sort(porData),hj=ab.filter(function(i){return i.entrega===t}).sort(function(a,b){return (a.horaIni||'99')<(b.horaIni||'99')?-1:1});
@@ -202,6 +203,8 @@ function abrir(it,dia){var dir=D.papel==='diretor',v=it||{status:'A fazer',inici
    '<label for="fTp">Tipo de atividade</label><select id="fTp">'+opTipos(v.tipo||'')+'</select>'+
    '<label for="fAt">Atribuição da diretoria</label><select id="fAt">'+opVinc(v.atribuicao||'')+'</select>'+
    '<label for="fD">Descrição</label><textarea id="fD">'+esc(v.descricao||'')+'</textarea>'+
+   '<label for="fL">Link do Drive (opcional)</label><input id="fL" type="url" inputmode="url" placeholder="Cole o link da pasta ou do documento" value="'+esc(v.link||'')+'">'+
+   (linkOk(v.link)?'<p style="margin:6px 0 0"><a href="'+esc(linkOk(v.link))+'" target="_blank" rel="noopener" style="font-weight:600">📎 Abrir no Drive</a></p>':'')+
    '<div class="two"><div><label for="fI">Início</label><input type="date" id="fI" value="'+esc(v.inicio||'')+'"></div><div><label for="fE">Prazo</label><input type="date" id="fE" value="'+esc(v.entrega||'')+'"></div></div>'+
    '<div class="two"><div><label for="fHi">Hora início</label><input type="time" id="fHi" value="'+esc(v.horaIni||'')+'"></div><div><label for="fHf">Hora término</label><input type="time" id="fHf" value="'+esc(v.horaFim||'')+'"></div></div>'+
    (novo&&dir?'<p class="small mut">A pessoa recebe um e-mail com a atividade assim que você salvar.</p>':'')+
@@ -221,8 +224,9 @@ document.addEventListener('click',function(e){var t=e.target;
   if(t.id==='fC'||t.id==='ov'){$('#ov').hidden=true}});
 document.addEventListener('input',function(e){if(e.target.id==='busca'){busca=e.target.value;$('#lres').innerHTML=resLista()}});
 $('#frm').addEventListener('submit',function(e){e.preventDefault();if(busy)return;var f=$('#frm'),dir=D.papel==='diretor',novo=!!f.dataset.novo;
-  var obj={nova:novo,titulo:$('#fT').value.trim(),pessoa:dir?$('#fP').value:D.nome,status:f.dataset.st||'A fazer',descricao:$('#fD').value.trim(),tipo:$('#fTp').value,atribuicao:$('#fAt').value,inicio:$('#fI').value,entrega:$('#fE').value,horaIni:$('#fHi').value,horaFim:$('#fHf').value};
+  var obj={nova:novo,titulo:$('#fT').value.trim(),pessoa:dir?$('#fP').value:D.nome,status:f.dataset.st||'A fazer',descricao:$('#fD').value.trim(),link:linkOk($('#fL').value),tipo:$('#fTp').value,atribuicao:$('#fAt').value,inicio:$('#fI').value,entrega:$('#fE').value,horaIni:$('#fHi').value,horaFim:$('#fHf').value};
   if(!obj.titulo){toast('Escreva o título da atividade.');return}
+  if($('#fL').value.trim()&&!obj.link){toast('O link precisa começar com https://');return}
   if(novo&&D.atividades.some(function(x){return x.pessoa===obj.pessoa&&x.titulo.toLowerCase()===obj.titulo.toLowerCase()})){toast('Já existe uma atividade com esse título para '+obj.pessoa+'. Abra ela na lista para atualizar.');return}
   busy=true;$('#fS').disabled=true;$('#fS').textContent='Salvando…';
   api(null,{acao:'salvar',t:tok(),a:obj}).then(function(d){busy=false;D=d;$('#ov').hidden=true;render();toast(novo&&dir?'Salvo. E-mail enviado para '+obj.pessoa+'.':'Salvo.')})

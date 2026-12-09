@@ -158,6 +158,7 @@ ol li{margin-bottom:8px}
 .vc{display:inline-block;min-height:0;height:20px;line-height:20px;margin-left:6px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;background:var(--c,#2f6fdb);color:#fff;cursor:pointer;border:0;vertical-align:1px}
 .tag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;font-weight:600;background:light-dark(#e8eef8,#22304a);color:light-dark(#163e74,#9cc0ff)}
 .vin{font-size:13px;color:var(--mut)}
+.lk{font-size:13px;font-weight:600;color:light-dark(#163e74,#9cc0ff);text-decoration:none;white-space:nowrap}.lk:hover{text-decoration:underline}
 .nvin{margin:6px 0 0;font-size:14px}
 .att li::before{content:"";position:absolute;left:3px;top:7px;width:10px;height:10px;border-radius:3px;background:var(--c)}
 .att li.cont{background:light-dark(#e7effc,#1a2638);border-radius:8px;padding:6px 8px 6px 24px}.att li.cont::before{left:7px;top:13px}
@@ -341,6 +342,7 @@ body.equipe #v-atribuicoes select{pointer-events:none;opacity:.65}body.equipe #n
   <div><label for="dTipo">Tipo de atividade</label><select id="dTipo"></select></div>
   <div><label for="dAtr">Atribuição da diretoria (regimento)</label><select id="dAtr"></select></div>
   <div><label for="dDesc">Descrição</label><textarea id="dDesc"></textarea></div>
+  <div><label for="dLink">Link do Drive (opcional)</label><div class="row" style="flex-wrap:nowrap"><input type="url" id="dLink" placeholder="Cole aqui o link da pasta ou do documento" style="flex:1"><a id="dLinkAbrir" class="btn" target="_blank" rel="noopener" hidden style="white-space:nowrap">Abrir ↗</a></div></div>
   <div class="two"><div><label for="dIni">Início</label><input type="date" id="dIni"></div><div><label for="dEnt">Prazo de entrega</label><input type="date" id="dEnt"></div></div>
   <div class="two"><div><label for="dHi">Horário de início (opcional)</label><input type="time" id="dHi"></div><div><label for="dHf">Horário de término (opcional)</label><input type="time" id="dHf"></div></div>
   <div id="dConcBox"><label for="dConc">Concluída em</label><input type="date" id="dConc"></div>
@@ -397,6 +399,8 @@ const semIni=s=>{const d=pd(s);const w=(d.getDay()+6)%7;return addD(s,-w)};
 let db=null,reais=[],demo=false,nomes=['Pessoa 1','Pessoa 2','Pessoa 3'],formUrl='',planUrl='',calM=hoje().slice(0,7),calTipo='mes',calRef=hoje(),calCompleto=false,futuro=(()=>{try{return localStorage.getItem('cfut')!=='0'}catch(e){return true}})(),ocultos=new Set(),view='painel';
 
 const itens=()=>reais.length||!demo?reais:DEMO;
+const linkOk=u=>{u=String(u||'').trim();return /^https:\/\//i.test(u)?u:''};
+function mostraLink(){const u=linkOk($('#dLink').value),a=$('#dLinkAbrir');a.hidden=!u;if(u)a.href=u}
 let AGENDA=null,EQT=null;
 const itensCal=()=>AGENDA||itens();
 let LISTAS=null;
@@ -472,7 +476,7 @@ function rLista(){{const fv=$('#fVin'),cur=fv.value,G=listas().atribuicoes;fv.in
   const L=itens().filter(i=>(!q||norm(i.titulo+' '+i.descricao).includes(q))&&(!p||norm(i.pessoa)===norm(p))&&(!s||(s==='atr'?atrasada(i):i.status===s))&&(!vn||(vn==='-'?!i.atribuicao:vn.startsWith('g:')?grupoDe(i.atribuicao)===vn.slice(2):i.atribuicao===vn))).sort((a,b)=>(a.entrega||'9')<(b.entrega||'9')?-1:1);
   $('#lCount').textContent=L.length+' de '+itens().length+' atividades';
   $('#lBody').innerHTML=L.map(i=>{const k=atrasada(i)?'a':i.status==='Concluída'?'c':i.status==='Em andamento'?'e':'';
-    return `<tr data-id="${esc(i.id)}"><td><b>${esc(i.titulo)}</b>${i.tipo?` <span class="tag">${esc(i.tipo)}</span>`:''}${i.atribuicao?`<div class="vin">↳ ${esc(i.atribuicao)}</div>`:''}${i.descricao?`<div class="small mut">${esc(i.descricao.slice(0,120))}</div>`:''}</td><td><span class="who"><span class="dot" style="--c:${cor(i.pessoa)}"></span>${esc(i.pessoa)}</span></td><td class="nowrap">${brF(i.inicio)}${i.horaIni?'<div class="small mut">'+esc(i.horaIni)+'</div>':''}</td><td class="nowrap ${k==='a'?'late':''}">${brF(i.entrega)}${i.horaFim?'<div class="small mut">até '+esc(i.horaFim)+'</div>':''}</td><td><span class="pill ${k}">${atrasada(i)?'Atrasada':esc(i.status)}</span></td><td class="small mut">${i.origem==='atribuida'?'Atribuída por você':'Formulário'}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Nenhuma atividade encontrada.</td></tr>'}
+    return `<tr data-id="${esc(i.id)}"><td><b>${esc(i.titulo)}</b>${linkOk(i.link)?` <a class="lk" href="${esc(linkOk(i.link))}" target="_blank" rel="noopener" title="Abrir o link no Drive">📎 Drive</a>`:''}${i.tipo?` <span class="tag">${esc(i.tipo)}</span>`:''}${i.atribuicao?`<div class="vin">↳ ${esc(i.atribuicao)}</div>`:''}${i.descricao?`<div class="small mut">${esc(i.descricao.slice(0,120))}</div>`:''}</td><td><span class="who"><span class="dot" style="--c:${cor(i.pessoa)}"></span>${esc(i.pessoa)}</span></td><td class="nowrap">${brF(i.inicio)}${i.horaIni?'<div class="small mut">'+esc(i.horaIni)+'</div>':''}</td><td class="nowrap ${k==='a'?'late':''}">${brF(i.entrega)}${i.horaFim?'<div class="small mut">até '+esc(i.horaFim)+'</div>':''}</td><td><span class="pill ${k}">${atrasada(i)?'Atrasada':esc(i.status)}</span></td><td class="small mut">${i.origem==='atribuida'?'Atribuída por você':'Formulário'}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Nenhuma atividade encontrada.</td></tr>'}
 
 /* ---------- navegação ---------- */
 function render(){if(typeof rWidget==='function'&&modoWidget)rWidget();if(typeof mostrarRep==='function'&&!$('#ovVer').hidden)mostrarRep();$('#demoBan').hidden=!(demo&&!reais.length);
@@ -489,7 +493,7 @@ let atual=null;
 function abrir(it){atual=it||null;const v=it||{};
   $('#dTit').textContent=it?'Editar atividade':'Atribuir tarefa';
   $('#dPes').innerHTML=[...new Set([...nomes,v.pessoa].filter(Boolean))].map(n=>`<option>${esc(n)}</option>`).join('');
-  $('#dTitulo').value=v.titulo||'';$('#dTipo').innerHTML=opTipos(v.tipo||'');$('#dAtr').innerHTML=opVinc(v.atribuicao||'');$('#dPes').value=v.pessoa||nomes[0];$('#dSt').value=v.status||'A fazer';$('#dDesc').value=v.descricao||'';
+  $('#dTitulo').value=v.titulo||'';$('#dLink').value=v.link||'';mostraLink();$('#dTipo').innerHTML=opTipos(v.tipo||'');$('#dAtr').innerHTML=opVinc(v.atribuicao||'');$('#dPes').value=v.pessoa||nomes[0];$('#dSt').value=v.status||'A fazer';$('#dDesc').value=v.descricao||'';
   $('#dIni').value=v.inicio||hoje();$('#dEnt').value=v.entrega||'';$('#dHi').value=v.horaIni||'';$('#dHf').value=v.horaFim||'';$('#dConc').value=v.concluidaEm||'';
   $('#dConcBox').hidden=$('#dSt').value!=='Concluída';$('#dDel').hidden=true;$('#dTitulo').readOnly=!!it;$('#dPes').disabled=!!it;$('#dDel').textContent='Excluir';
   $('#dInfo').textContent=it?(it.origem==='atribuida'?'Atribuída por você.':'Veio do formulário.')+(String(it.id).startsWith('d')?' Exemplo: não será salva.':''):'';
@@ -504,8 +508,9 @@ $('#dDel').addEventListener('click',async()=>{if($('#dDel').textContent==='Exclu
   reais=reais.filter(i=>i.id!==atual.id);render();fechar();if(db)try{await db.doc('atividades/'+atual.id).delete()}catch(e){aviso('Não foi possível excluir: '+e.message)}});
 $('#frm').addEventListener('submit',async e=>{e.preventDefault();
   const novo=!atual||String(atual.id).startsWith('d'),st=$('#dSt').value;
-  const it={...(novo?{}:atual),id:novo?hash($('#dPes').value+$('#dTitulo').value):atual.id,titulo:$('#dTitulo').value.trim(),tipo:$('#dTipo').value,atribuicao:$('#dAtr').value,pessoa:$('#dPes').value,descricao:$('#dDesc').value.trim(),inicio:$('#dIni').value||null,entrega:$('#dEnt').value||null,horaIni:$('#dHi').value||null,horaFim:$('#dHf').value||null,status:st,concluidaEm:st==='Concluída'?($('#dConc').value||hoje()):null,origem:novo?'atribuida':(atual.origem||'formulario'),atualizadoEm:new Date().toISOString()};
+  const it={...(novo?{}:atual),id:novo?hash($('#dPes').value+$('#dTitulo').value):atual.id,titulo:$('#dTitulo').value.trim(),link:linkOk($('#dLink').value),tipo:$('#dTipo').value,atribuicao:$('#dAtr').value,pessoa:$('#dPes').value,descricao:$('#dDesc').value.trim(),inicio:$('#dIni').value||null,entrega:$('#dEnt').value||null,horaIni:$('#dHi').value||null,horaFim:$('#dHf').value||null,status:st,concluidaEm:st==='Concluída'?($('#dConc').value||hoje()):null,origem:novo?'atribuida':(atual.origem||'formulario'),atualizadoEm:new Date().toISOString()};
   if(!it.titulo)return;
+  if($('#dLink').value.trim()&&!it.link){$('#dLink').setCustomValidity('O link precisa começar com https://');$('#dLink').reportValidity();$('#dLink').setCustomValidity('');return}
   await salvar([it]);
   if(novo){const m=`Olá, ${it.pessoa}! Nova atividade para você:\n\n${it.titulo}${it.descricao?'\n'+it.descricao:''}\nPrazo: ${brF(it.entrega)}${hs(it)?'\nHorário: '+hs(it):''}\n\nEla já recebeu um e-mail automático e pode atualizar pelo app:\nhttps://capacitacao-defesacivil-petropolis.github.io/`;
     $('#sMsg').textContent=m;$('#sWa').href='https://wa.me/?text='+encodeURIComponent(m);{const em=emails[nomes.findIndex(n=>norm(n)===norm(it.pessoa))]||'';$('#sGm').href='https://mail.google.com/mail/?view=cm&fs=1'+(em?'&to='+encodeURIComponent(em):'')+'&su='+encodeURIComponent('Nova atividade: '+it.titulo)+'&body='+encodeURIComponent(m);$('#sGmInfo').textContent=em?'O Gmail abre com a mensagem pronta para '+em+'. É só clicar em Enviar.':'Cadastre o e-mail de '+it.pessoa+' na aba Equipe e formulário para o Gmail já vir com o destinatário.'}$('#frm').hidden=true;$('#sent').hidden=false}else fechar()});
@@ -513,7 +518,7 @@ $('#sCopy').addEventListener('click',async()=>{try{await navigator.clipboard.wri
 
 async function salvar(lista){for(const it of lista){const k=reais.findIndex(i=>i.id===it.id);it._nova=k<0;if(k<0)reais.push(it);else reais[k]=it}
   demo=false;render();
-  for(const it of lista){try{const d=await apiP({acao:'salvar',t:tok(),a:{nova:it._nova,titulo:it.titulo,pessoa:it.pessoa,status:it.status,descricao:it.descricao||'',inicio:it.inicio||'',entrega:it.entrega||'',horaIni:it.horaIni||'',horaFim:it.horaFim||'',tipo:it.tipo||'',atribuicao:it.atribuicao||''}});receber(d)}catch(e){aviso('Erro ao salvar "'+it.titulo+'": '+e.message);break}}}
+  for(const it of lista){try{const d=await apiP({acao:'salvar',t:tok(),a:{nova:it._nova,titulo:it.titulo,pessoa:it.pessoa,status:it.status,descricao:it.descricao||'',inicio:it.inicio||'',entrega:it.entrega||'',horaIni:it.horaIni||'',horaFim:it.horaFim||'',tipo:it.tipo||'',atribuicao:it.atribuicao||'',link:it.link||''}});receber(d)}catch(e){aviso('Erro ao salvar "'+it.titulo+'": '+e.message);break}}}
 function aviso(t){$('#dbBan').hidden=false;$('#dbBan').querySelector('span').textContent=t}
 
 /* ---------- importação ---------- */
@@ -585,7 +590,8 @@ $('#pIni').addEventListener('change',rPainel);$('#pFim').addEventListener('chang
 const PASSO={dia:[0,1],sem:[0,7],mes:[1,0],tri:[3,0],qua:[4,0],smt:[6,0],ano:[12,0]};
 const mover=n=>{const[mm,dd]=PASSO[calTipo];if(dd)calRef=addD(calRef,n*dd);else{const d=pd(calRef);calRef=ymd(new Date(d.getFullYear(),d.getMonth()+n*mm,1))}rCal()};
 $('#cPrev').addEventListener('click',()=>mover(-1));$('#cNext').addEventListener('click',()=>mover(1));$('#cHoje').addEventListener('click',()=>{calRef=hoje();rCal()});
-document.addEventListener('click',e=>{const id=e.target.closest('[data-id]');
+document.addEventListener('input',e=>{if(e.target.id==='dLink')mostraLink()});
+document.addEventListener('click',e=>{if(e.target.closest('a.lk'))return;const id=e.target.closest('[data-id]');
   if(id){const it=itens().find(i=>i.id===id.dataset.id);if(it){abrir(it);return}}
   const p=e.target.closest('#cFil [data-p]');if(p){const k=norm(p.dataset.p);ocultos.has(k)?ocultos.delete(k):ocultos.add(k);rCal();return}
   const fb=e.target.closest('#cFut [data-f]');if(fb){futuro=fb.dataset.f==='1';try{localStorage.setItem('cfut',futuro?'1':'0')}catch(e2){}rCal();return}
