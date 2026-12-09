@@ -148,10 +148,10 @@ function rLista(){var dir=D.papel==='diretor';
    (dir?'<div class="chips"><button type="button" class="chip" data-p="" aria-pressed="'+(!pesF)+'">Todos</button>'+D.equipe.map(function(p){return '<button type="button" class="chip" data-p="'+esc(p)+'" aria-pressed="'+(pesF===p)+'">'+esc(p)+'</button>'}).join('')+'</div>':'')+
    '<input id="busca" type="search" placeholder="Buscar atividade" value="'+esc(busca)+'" style="margin-bottom:12px" autocomplete="off">'+
    '<div id="lres">'+resLista()+'</div>'}
-function rEquipe(){var t=hoje(),ini=t.slice(0,8)+'01';
-  return '<h2 class="sec">Equipe · '+MES[+t.slice(5,7)-1]+'</h2><div class="pess">'+D.equipe.map(function(p){var m=D.atividades.filter(function(i){return i.pessoa===p});
-    var conc=m.filter(function(i){return i.status==='Concluída'&&i.concluidaEm>=ini}),cp=conc.filter(function(i){return i.entrega}),pz=cp.length?Math.round(cp.filter(function(i){return i.concluidaEm<=i.entrega}).length/cp.length*100)+'%':'—';
-    return '<button type="button" class="card pc it" style="--c:'+cor(p)+';display:block" data-pes="'+esc(p)+'"><b style="font-size:18px">'+esc(p)+'</b><div class="nums"><div><b>'+m.filter(function(i){return i.status==='Em andamento'}).length+'</b><span>andamento</span></div><div><b class="'+(m.filter(atrasada).length?'late':'')+'">'+m.filter(atrasada).length+'</b><span>atrasadas</span></div><div><b>'+conc.length+'</b><span>concluídas no mês</span></div><div><b>'+pz+'</b><span>no prazo</span></div></div></button>'}).join('')+'</div>'}
+function rEquipe(){var t=hoje(),ini=t.slice(0,8)+'01',ate=addD(t,7);
+  return '<h2 class="sec">O que cada um está tocando</h2><div class="pess">'+D.equipe.map(function(p){var m=D.atividades.filter(function(i){return i.pessoa===p});
+    var and=m.filter(function(i){return i.status==='Em andamento'}).length,prox=m.filter(function(i){return i.status!=='Concluída'&&i.entrega&&i.entrega>=t&&i.entrega<=ate}).length,ent=m.filter(function(i){return i.status==='Concluída'&&i.concluidaEm>=ini}).length;
+    return '<button type="button" class="card pc it" style="--c:'+cor(p)+';display:block" data-pes="'+esc(p)+'"><b style="font-size:18px">'+esc(p)+'</b><div class="nums" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>'+and+'</b><span>em andamento</span></div><div><b>'+prox+'</b><span>prazos em 7 dias</span></div><div><b>'+ent+'</b><span>entregues no mês</span></div></div></button>'}).join('')+'</div>'}
 function render(){if(!D)return;var m=$('#main');
   m.innerHTML=view==='hoje'?rHoje():view==='agenda'?rAgenda():view==='lista'?rLista():rEquipe();
   document.querySelectorAll('#nav button').forEach(function(b){if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}

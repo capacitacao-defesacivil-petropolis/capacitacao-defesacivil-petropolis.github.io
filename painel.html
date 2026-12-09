@@ -45,6 +45,15 @@ label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
 .kpi b{display:block;font:700 clamp(34px,5vw,48px)/1 "Barlow Semi Condensed",sans-serif;margin:6px 0 4px}
 .kpi span{color:var(--mut);font-size:14px}
 .late{color:var(--late)}.okc{color:var(--ok)}.mut{color:var(--mut)}.small{font-size:14px}
+.k3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.barras{display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr) auto;gap:10px 14px;align-items:center;margin-top:14px}
+.barras .nm{font-weight:600;font-size:15px}.barras .nm small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.barras .tr{height:14px;border-radius:7px;background:light-dark(#eef2f8,#232d40);overflow:hidden}
+.barras .tr i{display:block;height:100%;border-radius:7px;background:var(--c)}
+.barras .q{font-size:14px;white-space:nowrap;color:var(--mut)}.barras .q b{color:var(--ink);font-size:16px}
+.toca{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.toca li{display:flex;justify-content:space-between;gap:10px;cursor:pointer}.toca li span:first-child{min-width:0}
+.toca .st{font-size:12px;color:var(--mut)}
 .people{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c,var(--p0));flex:none}
 .who{display:flex;align-items:center;gap:8px}
@@ -189,20 +198,20 @@ body.equipe #v-atribuicoes select{pointer-events:none;opacity:.65}</style><scrip
 
   <section id="v-painel">
     <div class="row" style="justify-content:space-between;margin-bottom:16px">
-      <h2 id="pTit" style="margin:0">Produtividade</h2>
+      <h2 id="pTit" style="margin:0">Visão geral</h2>
       <div class="row">
         <div><label for="per">Período</label><select id="per"><option value="sem">Esta semana</option><option value="mes" selected>Este mês</option><option value="30">Últimos 30 dias</option><option value="mpas">Mês passado</option><option value="cus">Personalizado</option></select></div>
         <div id="cusBox" hidden class="row"><div><label for="pIni">De</label><input type="date" id="pIni"></div><div><label for="pFim">Até</label><input type="date" id="pFim"></div></div>
       </div>
     </div>
-    <div class="grid kpis" id="kpis"></div>
-    <h2 style="margin-top:28px">Por pessoa</h2>
-    <div class="grid people" id="pess"></div>
-    <div class="card" style="margin-top:28px">
-      <div class="row" style="justify-content:space-between"><h3>Concluídas por semana, últimas 8 semanas</h3><div class="legend" id="leg"></div></div>
-      <div class="chart" id="chart"></div><div class="wk" id="wk"></div>
+    <div class="grid kpis k3" id="kpis"></div>
+    <div class="card" style="margin-top:22px">
+      <div class="row" style="justify-content:space-between;align-items:baseline"><h3>Por núcleo e atribuição</h3><span class="small mut">entregues no período · em andamento agora</span></div>
+      <div class="barras" id="porNuc"></div>
     </div>
-    <div class="card" style="margin-top:16px"><h3>Atrasadas</h3><ul class="plain" id="atrs" style="margin-top:10px"></ul></div>
+    <h2 style="margin-top:28px" id="pTocando">O que cada um está tocando</h2>
+    <div class="grid people" id="pess"></div>
+    <div class="card" style="margin-top:22px"><h3>Precisam de atenção</h3><p class="small mut" style="margin:4px 0 0">Atividades com prazo já passado. Vale conversar e ajustar a data, se for o caso.</p><ul class="plain" id="atrs" style="margin-top:10px"></ul></div>
   </section>
 
   <section id="v-atribuicoes" hidden>
@@ -413,26 +422,21 @@ function periodo(){const v=$('#per').value,t=hoje(),d=pd(t);
   return[t.slice(0,8)+'01',t]}
 
 /* ---------- painel ---------- */
-function rPainel(){const[a,b]=periodo(),L=itens(),inP=s=>s&&s>=a&&s<=b;
-  $('#pTit').textContent='Produtividade · '+brF(a)+' a '+brF(b);
-  const st=list=>{const c=list.filter(i=>i.status==='Concluída'&&inP(i.concluidaEm)),cp=c.filter(i=>i.entrega),np=cp.filter(i=>i.concluidaEm<=i.entrega).length;
-    return{c:c.length,and:list.filter(i=>i.status==='Em andamento').length,atr:list.filter(atrasada).length,pz:cp.length?Math.round(np/cp.length*100):null}};
-  const g=st(L);
-  $('#kpis').innerHTML=[[g.c,'concluídas no período',''],[g.pz===null?'—':g.pz+'%','entregues no prazo',g.pz!==null&&g.pz<70?'late':'okc'],[g.and,'em andamento agora',''],[g.atr,'atrasadas agora',g.atr?'late':'']].map(([n,l,c])=>`<div class="card kpi"><b class="${c}">${esc(n)}</b><span>${l}</span></div>`).join('');
-  const pessoas=[...nomes,...[...new Set(L.map(i=>i.pessoa))].filter(p=>!nomes.some(n=>norm(n)===norm(p)))];
-  $('#pess').innerHTML=pessoas.map(p=>{const m=L.filter(i=>norm(i.pessoa)===norm(p)),s=st(m),t=hoje();
-    const prox=m.filter(i=>i.status!=='Concluída'&&i.entrega&&i.entrega>=t&&i.entrega<=addD(t,7)).sort((x,y)=>x.entrega<y.entrega?-1:1);
+function corGrupo(g){const n=NUC.find(x=>x.nome===g);return n?n.cor:g==='Estiagem'?'#b7791f':g==='Contingência'?'#d32f2f':'#8a94a6'}
+function rPainel(){const[a,b]=periodo(),L=itens(),inP=s=>s&&s>=a&&s<=b,t=hoje(),eq=typeof papel!=='undefined'&&papel&&papel!=='diretor';
+  $('#pTit').textContent=(eq?'Minhas atividades':'Visão geral')+' · '+brF(a)+' a '+brF(b);
+  const ab=L.filter(i=>i.status!=='Concluída'),conc=L.filter(i=>i.status==='Concluída'&&inP(i.concluidaEm)),prox=ab.filter(i=>i.entrega&&i.entrega>=t&&i.entrega<=addD(t,7));
+  $('#kpis').innerHTML=[[ab.filter(i=>i.status==='Em andamento').length,'em andamento agora'],[conc.length,'entregues no período'],[prox.length,'prazos nos próximos 7 dias']].map(([n,l])=>`<div class="card kpi"><b>${n}</b><span>${l}</span></div>`).join('');
+  const G=[...listas().atribuicoes.map(g=>g.grupo),'Sem vínculo'],lin=G.map(g=>{const f=i=>(grupoDe(i.atribuicao)||'Sem vínculo')===g;return{g,c:conc.filter(f).length,e:ab.filter(i=>i.status==='Em andamento'&&f(i)).length}}).filter(x=>x.c||x.e);
+  const mx=Math.max(1,...lin.map(x=>x.c));
+  $('#porNuc').innerHTML=lin.length?lin.map(x=>`<div class="nm" data-vin="${x.g==='Sem vínculo'?'-':'g:'+esc(x.g)}" style="cursor:pointer">${esc(x.g)}</div><div class="tr"><i style="--c:${corGrupo(x.g)};width:${x.c/mx*100}%"></i></div><div class="q"><b>${x.c}</b> entregue${x.c===1?'':'s'} · ${x.e} em andamento</div>`).join(''):'<p class="mut" style="grid-column:1/-1;margin:0">Ainda não há atividades vinculadas a atribuições neste período. Escolha a atribuição ao criar ou editar uma atividade.</p>';
+  $('#pTocando').textContent=eq?'O que você está tocando':'O que cada um está tocando';
+  const pessoas=eq?nomes.slice(0,1):[...nomes,...[...new Set(L.map(i=>i.pessoa))].filter(p=>!nomes.some(n=>norm(n)===norm(p)))];
+  $('#pess').innerHTML=pessoas.map(p=>{const m=ab.filter(i=>norm(i.pessoa)===norm(p)).sort((x,y)=>(x.status==='Em andamento'?0:1)-(y.status==='Em andamento'?0:1)||((x.entrega||'9')<(y.entrega||'9')?-1:1));
     return `<div class="card"><div class="who"><span class="dot" style="--c:${cor(p)}"></span><h3>${esc(p||'Sem responsável')}</h3></div>
-    <div class="stats"><div><b>${s.c}</b><span>concluídas</span></div><div><b>${s.and}</b><span>andamento</span></div><div><b class="${s.atr?'late':''}">${s.atr}</b><span>atrasadas</span></div><div><b>${s.pz===null?'—':s.pz+'%'}</b><span>no prazo</span></div></div>
-    <div class="small mut">Vence nos próximos 7 dias</div><ul class="plain">${prox.length?prox.map(i=>`<li><span>${esc(i.titulo)}</span><span class="nowrap">${br(i.entrega)}</span></li>`).join(''):'<li class="mut">Nada</li>'}</ul></div>`}).join('');
-  const w0=semIni(hoje()),ws=[...Array(8)].map((_,k)=>addD(w0,-7*(7-k)));
-  const cols=ws.map(w=>{const f=addD(w,6);return pessoas.map(p=>L.filter(i=>i.status==='Concluída'&&i.concluidaEm>=w&&i.concluidaEm<=f&&norm(i.pessoa)===norm(p)).length)});
-  const mx=Math.max(1,...cols.map(c=>c.reduce((x,y)=>x+y,0)));
-  $('#chart').innerHTML=cols.map(c=>{const t=c.reduce((x,y)=>x+y,0);return `<div class="col">${t?`<span class="tot" style="bottom:calc(${t/mx*100}% + 2px)">${t}</span>`:''}${c.map((n,k)=>n?`<div class="seg" style="--c:${cor(pessoas[k])};height:${n/mx*100}%" title="${esc(pessoas[k])}: ${n}"></div>`:'').reverse().join('')}</div>`}).join('');
-  $('#wk').innerHTML=ws.map(w=>`<span>${br(w)}</span>`).join('');
-  $('#leg').innerHTML=pessoas.map(p=>`<span class="who"><span class="dot" style="--c:${cor(p)}"></span>${esc(p)}</span>`).join('');
+    <ul class="toca">${m.length?m.slice(0,5).map(i=>`<li data-id="${esc(i.id)}"><span>${esc(i.titulo)}<div class="st">${esc(i.status)}${i.tipo?' · '+esc(i.tipo):''}</div></span><span class="nowrap small mut">${i.entrega?'até '+br(i.entrega):'sem prazo'}</span></li>`).join('')+(m.length>5?`<li class="small mut" style="cursor:default">e mais ${m.length-5}</li>`:''):'<li class="mut" style="cursor:default">Nada em aberto.</li>'}</ul></div>`}).join('');
   const at=L.filter(atrasada).sort((x,y)=>x.entrega<y.entrega?-1:1);
-  $('#atrs').innerHTML=at.length?at.map(i=>`<li data-id="${esc(i.id)}" style="cursor:pointer"><span class="who"><span class="dot" style="--c:${cor(i.pessoa)}"></span>${esc(i.titulo)}</span><span class="late nowrap">${Math.round((pd(hoje())-pd(i.entrega))/864e5)} dias · ${br(i.entrega)}</span></li>`).join(''):'<li class="mut">Nenhuma atividade atrasada.</li>'}
+  $('#atrs').innerHTML=at.length?at.map(i=>`<li data-id="${esc(i.id)}" style="cursor:pointer"><span class="who"><span class="dot" style="--c:${cor(i.pessoa)}"></span>${esc(i.titulo)}${eq?'':` <span class="small mut">· ${esc(i.pessoa)}</span>`}</span><span class="nowrap small mut">prazo era ${br(i.entrega)}</span></li>`).join(''):'<li class="mut">Nada pendente com prazo passado.</li>'}
 
 /* ---------- calendário ---------- */
 const VIS={dia:'Dia',sem:'Semana',mes:'Mês',tri:'Trimestre',qua:'Quadrimestre',smt:'Semestre',ano:'Ano'};
@@ -1064,7 +1068,7 @@ async function lerJ(r){const t=await r.text();let d;try{d=JSON.parse(t)}catch(x)
   if(d&&d.erro){if(d.login){localStorage.removeItem('dp_token');location.replace('index.html')}throw new Error(d.erro)}return d}
 const apiG=q=>fetch(API+'?'+q).then(lerJ);
 const apiP=c=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(c)}).then(lerJ);
-let papel='';
+var papel='';
 function receber(d){papel=d.papel;if(d.listas&&d.listas.tipos)LISTAS=d.listas;const dir=papel==='diretor';document.body.classList.toggle('equipe',!dir);
   nomes=dir?d.equipe.slice():[d.nome];
   $('#bNova').textContent=dir?'+ Atribuir tarefa':'+ Nova atividade';
