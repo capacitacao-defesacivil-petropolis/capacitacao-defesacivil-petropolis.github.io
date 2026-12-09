@@ -183,7 +183,7 @@ body.wdg>header,body.wdg>main{display:none}body.wdg #widget{display:block}body.w
 @media(max-width:600px){.cal{display:none}.agenda{display:block}.two{grid-template-columns:1fr}.stats b{font-size:22px}.chart{gap:4px}.wk{gap:4px;font-size:11px}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.seg{transition:height .4s ease}}
-body.equipe #v-atribuicoes select{pointer-events:none;opacity:.65}</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+body.equipe #v-atribuicoes select{pointer-events:none;opacity:.65}body.equipe #nav a[href="#painel"],body.equipe #v-painel,body.equipe .nst{display:none!important}</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header><div class="wrap">
   <div class="top">
@@ -1070,6 +1070,7 @@ const apiG=q=>fetch(API+'?'+q).then(lerJ);
 const apiP=c=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(c)}).then(lerJ);
 var papel='';
 function receber(d){papel=d.papel;if(d.listas&&d.listas.tipos)LISTAS=d.listas;const dir=papel==='diretor';document.body.classList.toggle('equipe',!dir);
+  if(!dir&&(!location.hash||location.hash==='#painel'))location.replace('#atividades');
   nomes=dir?d.equipe.slice():[d.nome];
   $('#bNova').textContent=dir?'+ Atribuir tarefa':'+ Nova atividade';
   const sub=document.querySelector('.top .sub');if(sub)sub.textContent='Diretoria de Projetos · Defesa Civil de Petrópolis · '+d.nome+(dir?' (diretor)':'');
