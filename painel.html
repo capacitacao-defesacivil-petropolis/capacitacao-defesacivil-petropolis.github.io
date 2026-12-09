@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script>try{var t=localStorage.getItem('dp_tema');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta charset="utf-8">
@@ -202,12 +203,12 @@ body.wdg>header,body.wdg>main{display:none}body.wdg #widget{display:block}body.w
 @media(max-width:600px){.cal{display:none}.agenda{display:block}.two{grid-template-columns:1fr}.stats b{font-size:22px}.chart{gap:4px}.wk{gap:4px;font-size:11px}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.seg{transition:height .4s ease}}
-body.equipe #v-atribuicoes select{pointer-events:none;opacity:.65}body.equipe #nav a[href="#painel"],body.equipe #v-painel,body.equipe .nst{display:none!important}</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+body.equipe #v-atribuicoes select{pointer-events:none;opacity:.65}body.equipe #nav a[href="#painel"],body.equipe #v-painel,body.equipe .nst{display:none!important}.rod{border-top:1px solid var(--line);margin-top:28px;padding:18px 0 30px}.rod .wrap{display:flex;gap:22px;flex-wrap:wrap;align-items:center}.rod a{font-weight:600;color:light-dark(#163e74,#9cc0ff);text-decoration:none}.rod a:hover{text-decoration:underline}</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header><div class="wrap">
   <div class="top">
     <div><h1>Coordenação da equipe</h1><div class="sub">Diretoria de Projetos · Defesa Civil de Petrópolis</div></div>
-    <div class="hbtns"><button id="bApp" hidden></button><button id="bPerm" hidden>Ativar avisos do app</button><button id="bWdg" hidden>Modo widget</button><button id="bPlan" hidden title="Abrir a planilha de respostas no Google Planilhas">Planilha ↗</button><button id="bCel">Versão celular</button><button id="bSair">Sair</button><button class="pri" id="bNova">+ Atribuir tarefa</button></div>
+    <div class="hbtns"><button id="bApp" hidden></button><button id="bPerm" hidden>Ativar avisos do app</button><button id="bWdg" hidden>Modo widget</button><button id="bTema" style="min-width:44px;font-size:18px"></button><button id="bCel">Versão celular</button><button id="bSair">Sair</button><button class="pri" id="bNova">+ Atribuir tarefa</button></div>
   </div>
   <nav id="nav"><a href="#painel">Painel</a><a href="#atribuicoes">Atribuições</a><a href="#calendario">Calendário</a><a href="#atividades">Atividades</a><a href="#importar" hidden>Importar respostas</a><a href="#equipe" hidden>Equipe e formulário</a></nav>
 </div></header>
@@ -352,6 +353,7 @@ body.equipe #v-atribuicoes select{pointer-events:none;opacity:.65}body.equipe #n
     </div>
   </section>
 </div></main>
+<footer class="rod"><div class="wrap" id="rod"></div></footer>
 
 <div class="ov" id="ov" hidden><form class="dlg" id="frm">
   <h2 id="dTit" style="margin:0">Atribuir tarefa</h2>
@@ -1143,7 +1145,8 @@ const apiP=c=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;chars
 var papel='';
 function receber(d){papel=d.papel;nomeDir=d.diretor||(d.papel==='diretor'?d.nome:'');if(d.listas&&d.listas.tipos)LISTAS=d.listas;const dir=papel==='diretor';document.body.classList.toggle('equipe',!dir);
   if(!dir&&(!location.hash||location.hash==='#painel'))location.replace('#atividades');
-  $('#bPlan').hidden=!(dir&&d.planilha);$('#bPlan').onclick=()=>window.open(d.planilha,'_blank','noopener');
+  const fu=(d.config&&d.config.formUrl)||formUrl,lk=[];if(fu)lk.push(`<a href="${esc(fu)}" target="_blank" rel="noopener">📝 Formulário de atividades ↗</a>`);if(dir&&d.planilha)lk.push(`<a href="${esc(d.planilha)}" target="_blank" rel="noopener">📊 Planilha de respostas ↗</a>`);
+  $('#rod').innerHTML=lk.join('')+'<span class="small mut" style="margin-left:auto">Diretoria de Projetos · Defesa Civil de Petrópolis</span>';
   nomes=dir?d.equipe.slice():[d.nome];EQT=d.equipe.slice();
   AGENDA=!dir&&Array.isArray(d.agenda)?d.agenda.map(i=>({...i,descricao:'',inicio:i.inicio||null,entrega:i.entrega||null,horaIni:i.horaIni||null,horaFim:i.horaFim||null,concluidaEm:i.concluidaEm||null,origem:'formulario'})):null;
   $('#bNova').textContent=dir?'+ Atribuir tarefa':'+ Nova atividade';
@@ -1161,6 +1164,10 @@ async function carregarTudo(){
   sincronizando(false)}
 if(!tok())location.replace('index.html');
 else{carregarTudo();setInterval(()=>{if(document.visibilityState==='visible')carregarTudo()},3*60*1000)}
+function temaAtual(){return document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function rotTema(){const b=document.getElementById('bTema');if(!b)return;const d=temaAtual()==='dark';b.textContent=d?'☀':'☾';b.title=d?'Mudar para o tema claro':'Mudar para o tema escuro';b.setAttribute('aria-label',b.title)}
+function trocarTema(){const n=temaAtual()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('dp_tema',n)}catch(e){}rotTema()}
+rotTema();$('#bTema').addEventListener('click',trocarTema);
 $('#bCel').addEventListener('click',()=>location.href='index.html?m=1');
 $('#bSair').addEventListener('click',()=>{if(confirm('Sair deste computador?')){localStorage.removeItem('dp_token');localStorage.removeItem('dp_cache');location.replace('index.html')}});
 }

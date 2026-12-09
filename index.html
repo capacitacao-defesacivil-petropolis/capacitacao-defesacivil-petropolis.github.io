@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script>try{var t=localStorage.getItem('dp_tema');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#163e74">
@@ -15,7 +16,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#141a24;--mut:#5b6575;--line:#dde3ec;--band:#163e74;--org:#e8590c;--late:#c62828;--ok:#1b7f45;--p0:#8a94a6}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1420;--card:#161e2c;--ink:#e8edf5;--mut:#9aa6b8;--line:#2a3446;--band:#10294d;--late:#ff7a7a;--ok:#5fd08f}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1420;--card:#161e2c;--ink:#e8edf5;--mut:#9aa6b8;--line:#2a3446;--band:#10294d;--late:#ff7a7a;--ok:#5fd08f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1420;--card:#161e2c;--ink:#e8edf5;--mut:#9aa6b8;--line:#2a3446;--band:#10294d;--late:#ff7a7a;--ok:#5fd08f;color-scheme:dark}:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
 h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.1;margin:0}
@@ -24,7 +26,7 @@ header{background:var(--band);color:#fff;padding:16px 16px 14px;position:sticky;
 header h1{font-size:24px}header .sub{color:#c9d6ea;font-size:14px;margin-top:2px}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .ib{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;min-width:44px;min-height:44px;font-size:20px}
-main{padding:14px 14px 110px;max-width:720px;margin:0 auto}
+main{padding:14px 14px 18px;max-width:720px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .kpi{text-align:center;padding:12px 6px}.kpi b{display:block;font:700 34px/1 "Barlow Semi Condensed",sans-serif}.kpi span{font-size:13px;color:var(--mut)}
@@ -54,7 +56,7 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
 nav button{flex:1;border:0;background:none;color:var(--mut);font:600 12px Barlow,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
 nav button svg{width:24px;height:24px}nav button[aria-current]{color:var(--band)}
-@media(prefers-color-scheme:dark){nav button[aria-current]{color:#8fb4ff}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) nav button[aria-current]{color:#8fb4ff}}:root[data-theme=dark] nav button[aria-current]{color:#8fb4ff}
 .fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:18px;background:var(--org);color:#fff;border:0;font-size:30px;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:7}
 .ov{position:fixed;inset:0;background:rgba(10,15,25,.55);z-index:10;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
@@ -70,15 +72,18 @@ nav button svg{width:24px;height:24px}nav button[aria-current]{color:var(--band)
 .login{margin-top:24px}.login h2{font-size:24px;margin-bottom:6px}.login .btn{width:100%;margin-top:14px}
 .cod{font:700 28px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:8px;text-align:center}
 .lnk{background:none;border:0;color:var(--band);font:600 15px Barlow,sans-serif;padding:12px 0;min-height:44px;text-decoration:underline}
-@media(prefers-color-scheme:dark){.lnk{color:#8fb4ff}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lnk{color:#8fb4ff}}:root[data-theme=dark] .lnk{color:#8fb4ff}
+.rod{max-width:720px;margin:0 auto;padding:6px 16px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;font-size:15px}.rod a{font-weight:600;color:var(--band);text-decoration:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .rod a{color:#8fb4ff}}:root[data-theme=dark] .rod a{color:#8fb4ff}
 @keyframes gira{to{transform:rotate(360deg)}}.ib.gira{animation:gira 1s linear infinite}
 .hb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:440px){header h1{font-size:20px}.ib.txt{padding:0 9px;font-size:13px;min-height:38px}.ib{min-width:38px;min-height:38px}}.ib.txt{font:600 14px Barlow,sans-serif;padding:0 12px}
 </style>
 </head>
 <body>
-<header><div class="hrow"><div><h1>Diretoria de Projetos</h1><div class="sub" id="quem">Carregando…</div></div><div class="hb"><button class="ib txt" id="bPlan" hidden>Planilha</button><button class="ib txt" id="bPc" hidden>Completa</button><button class="ib txt" id="bSair" hidden>Sair</button><button class="ib" id="bRef" aria-label="Atualizar" hidden>⟳</button></div></div></header>
+<header><div class="hrow"><div><h1>Diretoria de Projetos</h1><div class="sub" id="quem">Carregando…</div></div><div class="hb"><button class="ib" id="bTema"></button><button class="ib txt" id="bPc" hidden>Completa</button><button class="ib txt" id="bSair" hidden>Sair</button><button class="ib" id="bRef" aria-label="Atualizar" hidden>⟳</button></div></div></header>
 <main id="main"><div class="load">Carregando suas atividades…</div></main>
+<footer class="rod" id="rod" hidden></footer>
 <button class="fab" id="fab" hidden aria-label="Nova atividade">+</button>
 <nav id="nav" hidden>
   <button data-v="hoje" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Hoje</button>
@@ -123,6 +128,10 @@ function item(i){var dir=D.papel==='diretor';
   var meta=[dir||i.pessoa!==D.nome?i.pessoa:'',i.tipo||'',i.status==='Concluída'?'Concluída':atrasada(i)?'Atrasada':i.status,i.horaIni?(i.horaIni+(i.horaFim?'–'+i.horaFim:'')):''].filter(Boolean).join(' · ');
   return '<button type="button" class="it'+(atrasada(i)?' atr':'')+(i.status==='Concluída'?' done':'')+'" style="--c:'+cor(i.pessoa)+'" data-id="'+esc(i.id)+'"><span class="tx"><b>'+esc(i.titulo)+(linkOk(i.link)?' 📎':'')+'</b><span class="meta">'+esc(meta)+'</span></span><span class="dt'+(atrasada(i)?' late':'')+'">'+esc(i.entrega?br(i.entrega):'sem prazo')+'</span></button>'}
 var linkOk=function(u){u=String(u||'').trim();return /^https:\/\//i.test(u)?u:''};
+function temaAtual(){return document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function rotTema(){var b=document.getElementById('bTema');if(!b)return;var d=temaAtual()==='dark';b.textContent=d?'☀':'☾';b.title=d?'Mudar para o tema claro':'Mudar para o tema escuro';b.setAttribute('aria-label',b.title)}
+function trocarTema(){var n=temaAtual()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('dp_tema',n)}catch(e){}rotTema()}
+rotTema();
 function lista(arr,vazio){return arr.length?arr.map(item).join(''):'<div class="vazio">'+vazio+'</div>'}
 function rHoje(){var t=hoje(),L=D.atividades,ab=L.filter(function(i){return i.status!=='Concluída'});
   var atr=ab.filter(atrasada).sort(porData),hj=ab.filter(function(i){return i.entrega===t}).sort(function(a,b){return (a.horaIni||'99')<(b.horaIni||'99')?-1:1});
@@ -158,7 +167,7 @@ function rEquipe(){var t=hoje(),ini=t.slice(0,8)+'01',ate=addD(t,7);
 function render(){if(!D)return;var m=$('#main');
   m.innerHTML=view==='hoje'?rHoje():view==='agenda'?rAgenda():view==='lista'?rLista():rEquipe();
   document.querySelectorAll('#nav button').forEach(function(b){if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
-function mostrar(logado){if(!logado){$('#bPc').hidden=true;$('#bPlan').hidden=true}$('#nav').hidden=!logado;$('#fab').hidden=!logado;$('#bRef').hidden=!logado;$('#bSair').hidden=!logado;if(!logado)$('#navEq').hidden=true}
+function mostrar(logado){if(!logado){$('#bPc').hidden=true;$('#rod').hidden=true}$('#nav').hidden=!logado;$('#fab').hidden=!logado;$('#bRef').hidden=!logado;$('#bSair').hidden=!logado;if(!logado)$('#navEq').hidden=true}
 function telaLogin(aviso,passo){D=null;mostrar(false);$('#quem').textContent='Entre com seu e-mail';var em=localStorage.getItem(EM)||'';
   $('#main').innerHTML=passo==='codigo'?
    '<form class="card login" id="fCod"><h2>Digite o código</h2><p class="mut">Mandamos um código de 6 números para <b>'+esc(em)+'</b>. Confira também a caixa de spam.</p>'+
@@ -185,7 +194,9 @@ function pedirCodigo(email){var b=$('#lOk');if(b){b.disabled=true;b.textContent=
    .catch(function(e){telaLogin(e.message)})}
 function aplicar(d,msg){D=d;mostrar(true);
   $('#quem').textContent=d.papel==='diretor'?(d.nome+' · diretor · vê toda a equipe'):(d.nome+' · suas atividades');
-  $('#navEq').hidden=d.papel!=='diretor';$('#bPc').hidden=false;$('#bPlan').hidden=!(d.papel==='diretor'&&d.planilha);
+  $('#navEq').hidden=d.papel!=='diretor';$('#bPc').hidden=false;
+  var fu=d.config&&d.config.formUrl,lk=[];if(fu)lk.push('<a href="'+esc(fu)+'" target="_blank" rel="noopener">📝 Formulário de atividades ↗</a>');if(d.papel==='diretor'&&d.planilha)lk.push('<a href="'+esc(d.planilha)+'" target="_blank" rel="noopener">📊 Planilha de respostas ↗</a>');
+  $('#rod').innerHTML=lk.join('');$('#rod').hidden=!lk.length;
   if(window.innerWidth>=900&&!/[?&]m=1/.test(location.search)){location.replace('painel.html');return false}
   if(!$('#ov').hidden)return true;
   render();if(msg)toast(msg);return true}
@@ -242,7 +253,7 @@ document.addEventListener('click',function(e){var id=e.target.id;
   if(id==='lVolta')telaLogin();
   else if(id==='lNovo')pedirCodigo(localStorage.getItem(EM)||'');
   else if(id==='bPc')location.href='painel.html';
-  else if(id==='bPlan'&&D&&D.planilha)window.open(D.planilha,'_blank','noopener');
+  else if(id==='bTema')trocarTema();
   else if(id==='bSair'&&confirm('Sair deste aparelho?')){localStorage.removeItem(TK);localStorage.removeItem('dp_cache');D=null;try{google.accounts.id.disableAutoSelect()}catch(x){}telaLogin()}});
 $('#fab').addEventListener('click',function(){abrir(null,view==='agenda'?diaSel:null)});
 $('#bRef').addEventListener('click',function(){if(!busy)carregar('Atualizado.')});
