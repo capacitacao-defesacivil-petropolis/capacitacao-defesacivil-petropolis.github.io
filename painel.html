@@ -151,6 +151,21 @@ ol li{margin-bottom:8px}
 .nucs{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
 .nuc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .nh{display:flex;gap:12px;align-items:center}
+#aNuc{position:relative}
+.resp{display:flex;flex-wrap:wrap;gap:6px}
+.rchip{display:inline-flex;align-items:center;gap:2px;padding:2px 4px 2px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);font-weight:600;font-size:14px}
+.rx{min-height:0;height:22px;width:22px;padding:0;border:0;border-radius:50%;background:transparent;font-size:16px;line-height:1;color:var(--mut)}
+.rx:hover{background:var(--line);color:var(--ink)}
+body.equipe .rx,body.equipe [data-nuc]{display:none}
+#aNuc svg.apo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+.imenu{min-height:0;height:24px;width:26px;padding:0;margin-left:6px;border-radius:7px;font-size:14px;line-height:22px;vertical-align:1px;opacity:.55}
+.att li:hover .imenu{opacity:1}
+.ach{display:inline-flex;align-items:center;gap:4px;margin:4px 6px 0 0;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--a);color:var(--a);background:color-mix(in srgb,var(--a) 10%,transparent)}
+.veio{display:block;font-size:12px;color:var(--mut);font-style:italic}
+.apoiando{margin:0;padding:10px 12px;border-radius:10px;border:1px dashed var(--c);font-size:14px}
+.apoiando b{display:block;margin-bottom:4px;font-size:13px}
+.apoiando li{margin-left:16px}
+body.equipe .imenu{display:none}
 .ico{width:54px;height:54px;border-radius:14px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);display:grid;place-items:center;flex:none}
 .ico svg{width:30px;height:30px}
 .att{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:15px}
@@ -408,10 +423,11 @@ const TIPOS_PADRAO=['Capacitação ou treinamento','Palestra','Reunião','Evento
 const semPonto=t=>String(t).replace(/\.$/,'');
 function listas(){if(LISTAS)return LISTAS;return {tipos:TIPOS_PADRAO,atribuicoes:[...NUC.map(n=>({grupo:n.nome,itens:n.itens.map(semPonto)})),{grupo:'Estiagem',itens:EST.map(semPonto)},{grupo:'Contingência',itens:CON.map(semPonto)}]}}
 const vinc=(g,t)=>g+' · '+semPonto(t);
-const grupoDe=v=>String(v||'').split(' · ')[0];
+function grupoDe(v){v=String(v||'');const m=movidas[v];if(m&&typeof NUC!=='undefined'){const n=NUC.find(x=>x.id===m);if(n)return n.nome}return v.split(' · ')[0]}
+function gruposEf(){const m=new Map();listas().atribuicoes.forEach(g=>g.itens.forEach(t=>{const v=vinc(g.grupo,t),k=grupoDe(v);if(!m.has(k))m.set(k,[]);m.get(k).push({v,t})}));return [...m].map(([grupo,its])=>({grupo,its}))}
 function opTipos(sel){const L=listas().tipos,x=sel&&!L.includes(sel)?[sel]:[];return '<option value="">—</option>'+[...L,...x].map(t=>`<option${t===sel?' selected':''}>${esc(t)}</option>`).join('')}
-function opVinc(sel){const G=listas().atribuicoes,todos=G.flatMap(g=>g.itens.map(t=>vinc(g.grupo,t)));
-  return '<option value="">Sem vínculo</option>'+G.map(g=>`<optgroup label="${esc(g.grupo)}">${g.itens.map(t=>{const v=vinc(g.grupo,t);return `<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`}).join('')}</optgroup>`).join('')+(sel&&!todos.includes(sel)?`<option selected>${esc(sel)}</option>`:'')}
+function opVinc(sel){const G=gruposEf().map(g=>({grupo:g.grupo,itens:g.its})),todos=G.flatMap(g=>g.itens.map(x=>x.v));
+  return '<option value="">Sem vínculo</option>'+G.map(g=>`<optgroup label="${esc(g.grupo)}">${g.itens.map(({v,t})=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`).join('')}</optgroup>`).join('')+(sel&&!todos.includes(sel)?`<option selected>${esc(sel)}</option>`:'')}
 const cor=p=>{const i=(EQT||nomes).findIndex(n=>norm(n)===norm(p));return i<0?'var(--p0)':'var(--p'+(i+1)+')'};
 const atrasada=it=>it.status!=='Concluída'&&it.entrega&&it.entrega<hoje();
 const canon=p=>nomes.find(n=>norm(n)===norm(p))||String(p||'').trim();
@@ -471,7 +487,7 @@ function rMes(){const[y,m]=calM.split('-').map(Number),f=new Date(y,m-1,1),t=hoj
   $('#agenda').innerHTML=dias.length?dias.map(d=>`<div class="card" style="margin-bottom:10px;padding:14px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 class="${d===t?'okc':''}">${brF(d)}</h3><button class="tog" data-d="${d}">+ Tarefa</button></div><div class="grid" style="gap:6px">${ord(porDia[d]).map(chip).join('')}</div></div>`).join(''):'<p class="mut">Nenhuma tarefa com prazo neste mês.</p><button class="pri" data-d="'+t+'">+ Atribuir tarefa</button>'}
 
 /* ---------- lista ---------- */
-function rLista(){{const fv=$('#fVin'),cur=fv.value,G=listas().atribuicoes;fv.innerHTML='<option value="">Todas</option><option value="-">Sem vínculo</option>'+G.map(g=>`<optgroup label="${esc(g.grupo)}"><option value="g:${esc(g.grupo)}">Todo o grupo: ${esc(g.grupo)}</option>${g.itens.map(t=>`<option value="${esc(vinc(g.grupo,t))}">${esc(t)}</option>`).join('')}</optgroup>`).join('');fv.value=cur;if(fv.value!==cur)fv.value=''}
+function rLista(){{const fv=$('#fVin'),cur=fv.value,G=gruposEf().map(g=>({grupo:g.grupo,itens:g.its}));fv.innerHTML='<option value="">Todas</option><option value="-">Sem vínculo</option>'+G.map(g=>`<optgroup label="${esc(g.grupo)}"><option value="g:${esc(g.grupo)}">Todo o grupo: ${esc(g.grupo)}</option>${g.itens.map(({v,t})=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}</optgroup>`).join('');fv.value=cur;if(fv.value!==cur)fv.value=''}
   const q=norm($('#fBusca').value),p=$('#fPes').value,s=$('#fSt').value,vn=$('#fVin').value;
   const L=itens().filter(i=>(!q||norm(i.titulo+' '+i.descricao).includes(q))&&(!p||norm(i.pessoa)===norm(p))&&(!s||(s==='atr'?atrasada(i):i.status===s))&&(!vn||(vn==='-'?!i.atribuicao:vn.startsWith('g:')?grupoDe(i.atribuicao)===vn.slice(2):i.atribuicao===vn))).sort((a,b)=>(a.entrega||'9')<(b.entrega||'9')?-1:1);
   $('#lCount').textContent=L.length+' de '+itens().length+' atividades';
@@ -802,7 +818,8 @@ $('#pBx').addEventListener('click',async()=>{const msg=$('#pMsg');$('#pBx').disa
   try{const r=await gerarPdf(ult.t,ult.ref,ult.lista);await baixar(r,f==='png',msg)}catch(err){msg.className='small late';msg.textContent=errTxt(err)}bt.disabled=false}));
 
 /* ---------- atribuições (regimento) ---------- */
-let nucleos={coord:'Você'},modoCont=false;
+let nucleos={coord:'Você'},modoCont=false,movidas={},apoios=[];
+const respDe=id=>{const v=nucleos[id];return (Array.isArray(v)?v:v?[v]:[]).filter(Boolean)};
 const SV={
  coord:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
  nudec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><circle cx="12" cy="13.5" r="2"/><path d="M8.5 20c0-2 1.6-3.2 3.5-3.2s3.5 1.2 3.5 3.2"/></svg>',
@@ -828,16 +845,21 @@ const CARGOS=[
  {t:'Assessor Técnico de Projetos e Programas',a:'Art. 38',l:'Formula projetos, programas e iniciativas de prevenção, integração comunitária, captação de recursos e articulação interinstitucional.',i:['Assessorar o Secretário nos assuntos técnicos e institucionais da Secretaria.','Efetivar cooperação e intercâmbio técnico e operacional com entes federativos e outras instituições.','Coordenar o desenvolvimento, a implantação e o acompanhamento de projetos técnicos e operacionais da SEMPDEC.','Desenvolver e acompanhar projetos que integrem a Defesa Civil à comunidade, com foco em redução de riscos, resiliência e cultura preventiva.','Executar trabalhos de prevenção junto à população: escolas, associações, visitas domiciliares e outros espaços.','Planejar e propor a captação de novas fontes de recursos para o Sistema Municipal de Proteção e Defesa Civil (SIMPDEC).','Auxiliar na elaboração de relatórios de avaliação de danos, com outras Secretarias e setores.','Criar, estruturar e implementar programas municipais de prevenção de desastres e gestão de riscos.','Promover o controle dos recursos orçamentários e extraorçamentários dos projetos e programas.','Executar outras atividades correlatas ou atribuídas pela autoridade competente.']},
  {t:'Assessor Técnico de Inteligência',a:'Art. 39',l:'Apoia estratégias de monitoramento, comunicação institucional e integração técnica, para tornar mais efetivas a prevenção, a resposta e a articulação da SEMPDEC.',i:['Assessorar o Secretário nos assuntos estratégicos e operacionais.','Assessorar matérias de imprensa, comunicação institucional e relação com a mídia.','Zelar pela imagem institucional da SEMPDEC e por sua visibilidade.','Divulgar ações, programas e campanhas em mídias tradicionais e digitais.','Planejar, executar e dar apoio logístico a campanhas, eventos e atividades públicas da SEMPDEC.','Efetivar intercâmbio de informações e boas práticas com órgãos de Defesa Civil de outras esferas.','Coordenar projetos técnicos e operacionais de inteligência de riscos e desastres.','Executar ações de prevenção junto a comunidades, escolas, associações e organizações sociais.','Elaborar boletins meteorológicos para a Chefia do Executivo, a SEMPDEC, Secretarias e demais órgãos.','Elaborar avisos e alertas meteorológicos para a população, conforme os protocolos de comunicação de risco.','Acompanhar e analisar os dados do monitoramento pluviométrico e hidrológico do município.','Propor e auxiliar sistemas de armazenamento, análise e difusão de informações meteorológicas e hidrológicas.','Assessorar o Município na aquisição, implantação e manutenção de equipamentos de monitoramento.','Manter os departamentos da SEMPDEC atualizados sobre as condições meteorológicas e hidrológicas.','Fornecer dados técnicos e operacionais ao setor que aciona o Sistema de Alerta e Alarme por Sirenes.','Desempenhar outras atividades correlatas ou atribuídas pela autoridade competente.']},
  {t:'Competências gerais da SEMPDEC em capacitação e treinamento',a:'Art. 11',l:'O que a Secretaria como um todo deve fazer nessa área.',i:['Elaborar e executar programas de estudo, capacitação, aperfeiçoamento, especialização e treinamento de pessoal para as atividades de Defesa Civil.','Capacitar profissionais para ações específicas em Proteção e Defesa Civil, da prevenção à recuperação.','Promover, de forma contínua, treinamentos e cursos de administração de pontos de apoio e abrigos para o grupamento e voluntários.','Realizar treinamentos de socorro e emergência para voluntários e demais instituições, fortalecendo a capacidade de resposta da comunidade.']}];
-async function salvarCfg(){if(papel!=='diretor')return;try{await apiP({acao:'config',t:tok(),c:{nucleos}})}catch(e){aviso('Não foi possível salvar: '+e.message)}}
+async function salvarCfg(){if(papel!=='diretor')return;try{await apiP({acao:'config',t:tok(),c:{nucleos,movidas,apoios}})}catch(e){aviso('Não foi possível salvar: '+e.message)}}
 function rAtrib(){const ops=['Você',...nomes];
-  $('#aOrg').innerHTML=NUC.map(n=>`<div><div class="onode" style="--c:${n.cor}">${esc(n.nome)}<small>${esc(nucleos[n.id]||'responsável a definir')}</small></div></div>`).join('');
-  $('#aNuc').innerHTML=NUC.map(n=>{const p=nucleos[n.id]||'',eq=p&&p!=='Você'?itens().filter(i=>norm(i.pessoa)===norm(p)):null;
+  $('#aOrg').innerHTML=NUC.map(n=>`<div><div class="onode" style="--c:${n.cor}">${esc(n.nome)}<small>${esc(respDe(n.id).join(', ')||'responsável a definir')}</small></div></div>`).join('');
+  const TODOS=NUC.flatMap(n=>n.itens.map(t=>({v:vinc(n.nome,t),t,orig:n.id})));
+  $('#aNuc').innerHTML=NUC.map(n=>{const rs=respDe(n.id),pe=rs.filter(x=>x!=='Você'),eq=pe.length?itens().filter(i=>pe.some(x=>norm(x)===norm(i.pessoa))):null;
     const st=eq?`<div class="nst"><span><b>${eq.filter(i=>i.status==='Em andamento').length}</b> em andamento</span><span><b class="${eq.filter(atrasada).length?'late':''}">${eq.filter(atrasada).length}</b> atrasadas</span><span><b>${eq.filter(i=>i.status==='Concluída').length}</b> concluídas</span></div>`:'';
-    return `<article class="nuc" style="--c:${n.cor}"><div class="nh"><span class="ico">${SV[n.id]}</span><div><h3>${esc(n.nome)}</h3><span class="small mut">${esc(n.art)}${n.sub?' · '+esc(n.sub):''}</span></div></div>
-    <div><label for="r-${n.id}">Responsável</label><select id="r-${n.id}" data-nuc="${n.id}"><option value="">A definir</option>${ops.map(o=>`<option${o===p?' selected':''}>${esc(o)}</option>`).join('')}</select></div>${st}
+    const meus=TODOS.filter(x=>(movidas[x.v]||x.orig)===n.id),apoio=apoios.filter(a=>a.apoio===n.id);
+    return `<article class="nuc" style="--c:${n.cor}" data-nucid="${n.id}"><div class="nh"><span class="ico">${SV[n.id]}</span><div><h3>${esc(n.nome)}</h3><span class="small mut">${esc(n.art)}${n.sub?' · '+esc(n.sub):''}</span></div></div>
+    <div><label for="r-${n.id}">${rs.length>1?'Responsáveis':'Responsável'}</label><div class="resp">${rs.map(x=>`<span class="rchip">${esc(x)}<button type="button" class="rx" data-rx="${n.id}" data-rp="${esc(x)}" aria-label="Tirar ${esc(x)} da supervisão" title="Tirar da supervisão">×</button></span>`).join('')||'<span class="small mut">A definir</span>'}</div><select id="r-${n.id}" data-nuc="${n.id}" style="margin-top:8px"><option value="">+ Adicionar pessoa</option>${ops.filter(o=>!rs.includes(o)).map(o=>`<option>${esc(o)}</option>`).join('')}</select></div>${st}
     ${(()=>{const k=itens().filter(i=>grupoDe(i.atribuicao)===n.nome).length;return k?`<p class="nvin"><button type="button" class="vc" data-vin="g:${esc(n.nome)}">${k}</button> atividade${k>1?'s':''} vinculada${k>1?'s':''} a este núcleo</p>`:''})()}
-    <ul class="att">${n.itens.map(t=>{const v=vinc(n.nome,t),k=itens().filter(i=>i.atribuicao===v).length;return `<li${/^Durante a contingência/.test(t)?' class="cont"':''}>${esc(t)}${k?`<button type="button" class="vc" data-vin="${esc(v)}" title="Ver as atividades">${k}</button>`:''}</li>`}).join('')}</ul>
+    <ul class="att">${meus.map(({v,t,orig})=>{const k=itens().filter(i=>i.atribuicao===v).length,de=orig!==n.id?NUC.find(x=>x.id===orig):null,ap=apoios.filter(a=>a.item===v);
+      return `<li data-item="${esc(v)}"${/^Durante a contingência/.test(t)?' class="cont"':''}>${esc(t)}${k?`<button type="button" class="vc" data-vin="${esc(v)}" title="Ver as atividades">${k}</button>`:''}<button type="button" class="imenu" data-imenu="${esc(v)}" title="Mover ou pedir apoio de outra supervisão">⇄</button>${de?`<span class="veio">veio de ${esc(de.nome)}</span>`:''}${ap.map(a=>{const o=NUC.find(x=>x.id===a.apoio);return o?`<span class="ach" style="--a:${o.cor}" title="${esc(a.nota||'')}">🤝 apoio: ${esc(o.nome)}</span>`:''}).join('')}</li>`}).join('')||'<li class="mut">Nenhuma atribuição aqui.</li>'}</ul>
+    ${apoio.length?`<div class="apoiando" data-apoiando="${n.id}"><b>Apoiando outras supervisões</b><ul style="margin:0;padding:0">${apoio.map(a=>{const d=NUC.find(x=>x.id===nucDe(a.item));return `<li>${esc(a.item.split(' · ').slice(1).join(' · '))}${d?` <span class="small mut">(${esc(d.nome)})</span>`:''}${a.nota?`<div class="small mut">${esc(a.nota)}</div>`:''}</li>`}).join('')}</ul></div>`:''}
     <button type="button" class="atb" data-nucp="${n.id}">+ Atribuir tarefa a este núcleo</button></article>`}).join('');
+  requestAnimationFrame(desenharApoios);
   const L=modoCont?CON:EST;
   $('#aModo').className='modo '+(modoCont?'con':'est');
   $('#aModo').innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><button type="button" class="mbtn" data-modo="0" style="--ic:#b7791f" aria-pressed="${!modoCont}">${SV.sol} Estiagem</button><button type="button" class="mbtn" data-modo="1" style="--ic:#d32f2f" aria-pressed="${modoCont}">${SV.chuva} Contingência</button></div><span class="small mut">${modoCont?'Art. 48 · emergências e desastres':'Art. 47 · fora do período de chuvas'}</span></div>
@@ -845,10 +867,45 @@ function rAtrib(){const ops=['Você',...nomes];
   <div class="passos">${L.map(t=>{const g=modoCont?'Contingência':'Estiagem',v=vinc(g,t),k=itens().filter(i=>i.atribuicao===v).length;return `<div>${esc(t)}${k?`<button type="button" class="vc" data-vin="${esc(v)}">${k}</button>`:''}</div>`}).join('')}</div>`;
   $('#aDev').innerHTML=DEV.map(t=>`<li>${esc(t)}</li>`).join('');$('#aCom').innerHTML=COM.map(t=>`<li>${esc(t)}</li>`).join('');
   if(!$('#aCargos').children.length)$('#aCargos').innerHTML=CARGOS.map(c=>`<details class="cg"><summary><span>${esc(c.t)}</span><span class="small mut">${esc(c.a)} · ${c.i.length} atribuições</span></summary><p class="mut" style="margin:0 0 10px">${esc(c.l)}</p><ol>${c.i.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details>`).join('')}
-document.addEventListener('change',e=>{const sl=e.target.closest('[data-nuc]');if(!sl)return;nucleos={...nucleos,[sl.dataset.nuc]:sl.value};salvarCfg();rAtrib()});
+function nucDe(v){const g=grupoDe(v),n=NUC.find(x=>x.nome===g);return n?n.id:null}
+function desenharApoios(){const box=$('#aNuc');if(!box)return;box.querySelectorAll('svg.apo').forEach(x=>x.remove());
+  if(!apoios.length||!box.offsetParent)return;const B=box.getBoundingClientRect();if(!B.width)return;
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('class','apo');
+  let defs='';const paths=[];
+  apoios.forEach((a,k)=>{const li=[...box.querySelectorAll('li[data-item]')].find(x=>x.dataset.item===a.item),alvo=box.querySelector(`[data-apoiando="${a.apoio}"]`)||box.querySelector(`[data-nucid="${a.apoio}"] .nh`),o=NUC.find(x=>x.id===a.apoio);
+    if(!li||!alvo||!o)return;const r1=li.getBoundingClientRect(),r2=alvo.getBoundingClientRect();
+    let x1,y1=r1.top+r1.height/2-B.top,x2,y2=r2.top+Math.min(r2.height/2,22)-B.top;
+    const esq=r2.left+r2.width/2<r1.left+r1.width/2,mesmo=Math.abs((r2.left+r2.width/2)-(r1.left+r1.width/2))<30;
+    if(mesmo){x1=r1.right-B.left;x2=r2.right-B.left;const c=Math.max(x1,x2)+60;paths.push([`M${x1},${y1} C${c},${y1} ${c},${y2} ${x2},${y2}`,o.cor,k])}
+    else{x1=(esq?r1.left:r1.right)-B.left;x2=(esq?r2.right:r2.left)-B.left;const dx=(x2-x1)*.45;paths.push([`M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`,o.cor,k])}});
+  paths.forEach(([d,c,k])=>{defs+=`<marker id="mk${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`});
+  svg.innerHTML=`<defs>${defs}</defs>`+paths.map(([d,c,k])=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-dasharray="7 5" stroke-linecap="round" marker-start="url(#mk${k})" opacity=".9"/>`).join('');
+  box.appendChild(svg)}
+if(window.ResizeObserver)new ResizeObserver(()=>desenharApoios()).observe(document.querySelector('#aNuc')||document.body);
+addEventListener('resize',()=>desenharApoios());
+function janelaApoio(v){let ov=$('#ovAp');if(!ov){ov=document.createElement('div');ov.className='ov';ov.id='ovAp';ov.innerHTML='<div class="dlg" id="apDlg" style="max-width:560px"></div>';document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.hidden=true})}
+  const atual=nucDe(v),n0=NUC.find(x=>x.id===atual),texto=v.split(' · ').slice(1).join(' · '),ap=apoios.filter(a=>a.item===v),orig=NUC.find(x=>x.nome===v.split(' · ')[0]);
+  const opN=ex=>NUC.filter(x=>!ex.includes(x.id)).map(x=>`<option value="${x.id}">${esc(x.nome)}</option>`).join('');
+  $('#apDlg').innerHTML=`<h2 style="margin:0">Atribuição</h2><p style="margin:6px 0 0">${esc(texto)}</p><p class="small mut" style="margin:4px 0 0">Hoje com: <b>${esc(n0?n0.nome:'—')}</b>${orig&&n0&&orig.id!==n0.id?` · no regimento: ${esc(orig.nome)}`:''}</p>
+    <div class="card" style="margin-top:14px"><h3>Passar para outra supervisão</h3><div class="row" style="margin-top:8px;flex-wrap:nowrap"><select id="apMover" style="flex:1"><option value="">Escolha a supervisão</option>${opN([atual])}</select><button type="button" class="pri" id="apMoverOk">Passar</button></div>
+    ${orig&&n0&&orig.id!==n0.id?`<button type="button" id="apVoltar" style="margin-top:8px">Devolver para ${esc(orig.nome)}</button>`:''}</div>
+    <div class="card" style="margin-top:12px"><h3>Apoio de outra supervisão</h3><p class="small mut" style="margin:4px 0 8px">A atribuição continua com ${esc(n0?n0.nome:'')}, e outra supervisão ajuda. Aparece como uma linha ligando as duas.</p>
+    ${ap.length?`<ul class="plain" style="margin-bottom:10px">${ap.map(a=>{const o=NUC.find(x=>x.id===a.apoio);return `<li><span class="ach" style="--a:${o?o.cor:'#888'}">🤝 ${esc(o?o.nome:a.apoio)}</span>${a.nota?` <span class="small mut">${esc(a.nota)}</span>`:''}<button type="button" data-tirar="${esc(a.apoio)}" style="margin-left:auto">Tirar</button></li>`}).join('')}</ul>`:''}
+    <div class="row" style="flex-wrap:wrap"><select id="apQuem" style="flex:1 1 200px"><option value="">Quem apoia</option>${opN([atual,...ap.map(a=>a.apoio)])}</select><input id="apNota" placeholder="Como ajuda (opcional)" style="flex:2 1 220px"><button type="button" class="pri" id="apOk">Ligar</button></div></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" id="apFechar">Fechar</button></div>`;
+  ov.hidden=false;
+  const salvaJa=()=>{salvarCfg();rAtrib();render();janelaApoio(v)};
+  $('#apFechar').onclick=()=>{ov.hidden=true};
+  $('#apMoverOk').onclick=()=>{const d=$('#apMover').value;if(!d)return;const o=orig&&orig.id;if(d===o){const m={...movidas};delete m[v];movidas=m}else movidas={...movidas,[v]:d};apoios=apoios.filter(a=>!(a.item===v&&a.apoio===d));salvaJa()};
+  if($('#apVoltar'))$('#apVoltar').onclick=()=>{const m={...movidas};delete m[v];movidas=m;salvaJa()};
+  $('#apOk').onclick=()=>{const q=$('#apQuem').value;if(!q)return;apoios=[...apoios,{item:v,apoio:q,nota:$('#apNota').value.trim().slice(0,200)}];salvaJa()};
+  $('#apDlg').querySelectorAll('[data-tirar]').forEach(b=>b.onclick=()=>{apoios=apoios.filter(a=>!(a.item===v&&a.apoio===b.dataset.tirar));salvaJa()})}
+document.addEventListener('click',e=>{const x=e.target.closest('[data-rx]');if(x){nucleos={...nucleos,[x.dataset.rx]:respDe(x.dataset.rx).filter(p=>p!==x.dataset.rp)};salvarCfg();rAtrib();return}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-imenu]');if(b){e.stopPropagation();janelaApoio(b.dataset.imenu)}});
+document.addEventListener('change',e=>{const sl=e.target.closest('[data-nuc]');if(!sl)return;if(!sl.value)return;nucleos={...nucleos,[sl.dataset.nuc]:[...respDe(sl.dataset.nuc),sl.value]};salvarCfg();rAtrib()});
 document.addEventListener('click',e=>{const m=e.target.closest('[data-modo]');if(m){modoCont=m.dataset.modo==='1';rAtrib();return}
   const vc=e.target.closest('[data-vin]');if(vc){location.hash='atividades';setTimeout(()=>{rLista();$('#fVin').value=vc.dataset.vin;rLista()},0);return}
-  const b=e.target.closest('[data-nucp]');if(b){const n=NUC.find(x=>x.id===b.dataset.nucp),p=nucleos[n.id];abrir();if(p&&nomes.includes(p))$('#dPes').value=p;$('#dDesc').value='Núcleo: '+n.nome}});
+  const b=e.target.closest('[data-nucp]');if(b){const n=NUC.find(x=>x.id===b.dataset.nucp),p=respDe(n.id).find(x=>nomes.includes(x));abrir();if(p&&nomes.includes(p))$('#dPes').value=p;$('#dDesc').value='Núcleo: '+n.nome}});
 
 /* ---------- e-mails ---------- */
 let emails=['','',''],emailDir='';
@@ -1087,7 +1144,7 @@ function receber(d){papel=d.papel;if(d.listas&&d.listas.tipos)LISTAS=d.listas;co
   reais=d.atividades.map(i=>({...i,inicio:i.inicio||null,entrega:i.entrega||null,horaIni:i.horaIni||null,horaFim:i.horaFim||null,concluidaEm:i.concluidaEm||null,origem:'formulario'}));
   $('#dbBan').hidden=true;render();atualizarApp()}
 async function carregarTudo(){
-  try{const c=await apiG('acao=config&t='+encodeURIComponent(tok()));if(c.nucleos&&typeof c.nucleos==='object')nucleos={...nucleos,...c.nucleos};if(c.formUrl)formUrl=c.formUrl;if(c.planUrl)planUrl=c.planUrl}catch(e){}
+  try{const c=await apiG('acao=config&t='+encodeURIComponent(tok()));if(c.nucleos&&typeof c.nucleos==='object')nucleos={...nucleos,...c.nucleos};if(c.movidas&&typeof c.movidas==='object')movidas={...c.movidas};if(Array.isArray(c.apoios))apoios=c.apoios.filter(a=>a&&a.item&&a.apoio);if(c.formUrl)formUrl=c.formUrl;if(c.planUrl)planUrl=c.planUrl}catch(e){}
   try{receber(await apiG('acao=dados&t='+encodeURIComponent(tok())))}catch(e){aviso('Não foi possível ler a planilha: '+e.message)}}
 if(!tok())location.replace('index.html');
 else{carregarTudo();setInterval(()=>{if(document.visibilityState==='visible')carregarTudo()},3*60*1000)}
