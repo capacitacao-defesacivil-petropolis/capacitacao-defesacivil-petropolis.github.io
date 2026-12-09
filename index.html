@@ -78,6 +78,7 @@ nav button svg{width:24px;height:24px}nav button[aria-current]{color:var(--band)
 @keyframes gira{to{transform:rotate(360deg)}}.ib.gira{animation:gira 1s linear infinite}
 .hb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:440px){header h1{font-size:20px}.ib.txt{padding:0 9px;font-size:13px;min-height:38px}.ib{min-width:38px;min-height:38px}}.ib.txt{font:600 14px Barlow,sans-serif;padding:0 12px}
+.esc{display:block;font-size:11px;line-height:1.3;padding:1px 6px;border-radius:6px;margin:2px 0;background:color-mix(in srgb,var(--ec) 15%,transparent);color:var(--ec);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:13px;padding:4px 10px;white-space:normal}
 </style>
 </head>
 <body>
@@ -118,6 +119,12 @@ function buscar(u,o,n){return fetch(u,o).catch(function(e){if(n>0)return new Pro
 function api(q,corpo){var o=corpo?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(corpo)}:{};
   return buscar(corpo?API:API+'?'+q,o,2).then(function(r){return r.text()}).then(function(t){var d;try{d=JSON.parse(t)}catch(x){throw new Error('O servidor não respondeu como esperado. Tente de novo em instantes.')}
     if(d&&d.erro){var e=new Error(d.erro);e.login=d.login;throw e}return d})}
+/* Calendário escolar 2027 da rede municipal de Petrópolis (Resolução SE nº 028/2026, D.O. nº 7525, 13/11/2026) */
+var ESCOLAR=(function(){var o={},L=['02-01 a Atividade interna (sem aula)','02-02 a Atividade interna (sem aula)','02-03 l Início do ano letivo · 1º bimestre','02-08 r Recesso escolar','02-09 f Carnaval','02-10 r Recesso escolar','02-11 r Recesso escolar','02-12 r Recesso escolar','03-15 r Recesso escolar','03-16 f Fundação de Petrópolis','03-20 s Sábado letivo','03-25 f Quinta-feira Santa','03-26 f Paixão de Cristo','03-28 f Páscoa','04-21 f Tiradentes','04-22 r Recesso escolar','04-23 f São Jorge','04-30 l Fim do 1º bimestre','05-01 f Dia do Trabalho','05-03 l Início do 2º bimestre','05-08 s Sábado letivo','05-27 f Corpus Christi','05-28 r Recesso escolar','06-12 s Sábado letivo','06-28 r Recesso escolar','06-29 f Dia do Colono Alemão','07-09 l Fim do 2º bimestre · 1º semestre EJA','07-12 r Recesso escolar (férias de julho)','07-13 r Recesso escolar (férias de julho)','07-14 r Recesso escolar (férias de julho)','07-15 r Recesso escolar (férias de julho)','07-16 r Recesso escolar (férias de julho)','07-19 r Recesso escolar (férias de julho)','07-20 r Recesso escolar (férias de julho)','07-21 r Recesso escolar (férias de julho)','07-22 r Recesso escolar (férias de julho)','07-23 r Recesso escolar (férias de julho)','07-26 r Recesso escolar','07-27 a Atividade interna (sem aula)','07-28 l Início do 3º bimestre · 2º semestre EJA','09-06 r Recesso escolar','09-07 f Independência do Brasil','09-18 s Sábado letivo','09-30 l Fim do 3º bimestre','10-01 l Início do 4º bimestre','10-11 r Recesso escolar','10-12 f N. Sª Aparecida','10-15 f Dia do Professor','10-18 r Recesso escolar','10-19 f São Pedro de Alcântara','10-23 s Sábado letivo','10-28 f Dia do Servidor Público','11-02 f Finados','11-15 f Proclamação da República','11-20 f Consciência Negra','11-27 s Sábado letivo','12-11 s Sábado letivo','12-22 l Término das aulas · fim do 4º bimestre','12-25 f Natal'];
+  for(var i=0;i<L.length;i++){var d='2027-'+L[i].slice(0,5);(o[d]=o[d]||[]).push({k:L[i].charAt(6),t:L[i].slice(8)})}return o})();
+var ESC_COR={f:'#d32f2f',r:'#c77700',l:'#2e7d32',s:'#1565c0',a:'#6a4fb3'};
+function escDia(d){return ESCOLAR[d]||[]}
+function escTags(d){return escDia(d).map(function(e){return '<span class="esc" style="--ec:'+ESC_COR[e.k]+'" title="Calendário escolar: '+e.t+'">📚 '+e.t+'</span>'}).join('')}
 var D=null,view='hoje',filtro='abertas',pesF='',calM='',diaSel='',busy=false;
 var hoje=function(){return ymd(new Date())};
 var cor=function(p){var i=D.equipe.indexOf(p);return i<0?'var(--p0)':CORES[i%CORES.length]};
@@ -148,9 +155,9 @@ function rAgenda(){var t=hoje();if(!calM)calM=t.slice(0,7);if(!diaSel)diaSel=t;
   ['S','T','Q','Q','S','S','D'].forEach(function(d){h+='<span class="dh">'+d+'</span>'});
   for(var k=0;k<off;k++)h+='<button type="button" class="fora" tabindex="-1"></button>';
   for(var d=1;d<=nd;d++){var ds=calM+'-'+pad(d),its=(D.agenda||D.atividades).filter(function(i){return diaDe(i)===ds});
-    h+='<button type="button" data-dia="'+ds+'" class="'+(ds===t?'hj ':'')+(ds===diaSel?'sel':'')+'">'+d+'<i>'+its.slice(0,3).map(function(i){return '<em style="--c:'+cor(i.pessoa)+'"></em>'}).join('')+'</i></button>'}
-  var doDia=(D.agenda||D.atividades).filter(function(i){return diaDe(i)===diaSel}).sort(function(a,b){return (a.horaIni||'99')<(b.horaIni||'99')?-1:1});
-  return h+'</div></div><h2 class="sec">'+brF(diaSel)+'<button type="button" class="btn pri" data-novo="'+diaSel+'" style="min-height:40px;font-size:15px">+ Adicionar</button></h2>'+lista(doDia,'Nada marcado neste dia.')}
+    h+='<button type="button" data-dia="'+ds+'" class="'+(ds===t?'hj ':'')+(ds===diaSel?'sel':'')+'"'+(escDia(ds).length?' style="box-shadow:inset 0 -3px 0 '+ESC_COR[escDia(ds)[0].k]+'" title="'+escDia(ds).map(function(e){return e.t}).join(', ')+'"':'')+'>'+d+'<i>'+its.slice(0,3).map(function(i){return '<em style="--c:'+cor(i.pessoa)+'"></em>'}).join('')+'</i></button>'}
+  var escH=escDia(diaSel).length?'<div style="margin:10px 0 0">'+escTags(diaSel)+'</div>':'';var doDia=(D.agenda||D.atividades).filter(function(i){return diaDe(i)===diaSel}).sort(function(a,b){return (a.horaIni||'99')<(b.horaIni||'99')?-1:1});
+  return h+'</div></div>'+escH+'<h2 class="sec">'+brF(diaSel)+'<button type="button" class="btn pri" data-novo="'+diaSel+'" style="min-height:40px;font-size:15px">+ Adicionar</button></h2>'+lista(doDia,'Nada marcado neste dia.')}
 var busca='';
 function resLista(){var q=busca;
   var L=D.atividades.filter(function(i){return (!pesF||i.pessoa===pesF)&&(filtro==='todas'||(filtro==='abertas'&&i.status!=='Concluída')||(filtro==='atrasadas'&&atrasada(i))||(filtro==='concluidas'&&i.status==='Concluída'))&&(!q||(i.titulo+' '+i.descricao).toLowerCase().indexOf(q.toLowerCase())>=0)}).sort(porData);
