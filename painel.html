@@ -146,6 +146,10 @@ ol li{margin-bottom:8px}
 .ico svg{width:30px;height:30px}
 .att{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:15px}
 .att li{padding-left:22px;position:relative}
+.vc{display:inline-block;min-height:0;height:20px;line-height:20px;margin-left:6px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;background:var(--c,#2f6fdb);color:#fff;cursor:pointer;border:0;vertical-align:1px}
+.tag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;font-weight:600;background:light-dark(#e8eef8,#22304a);color:light-dark(#163e74,#9cc0ff)}
+.vin{font-size:13px;color:var(--mut)}
+.nvin{margin:6px 0 0;font-size:14px}
 .att li::before{content:"";position:absolute;left:3px;top:7px;width:10px;height:10px;border-radius:3px;background:var(--c)}
 .att li.cont{background:light-dark(#e7effc,#1a2638);border-radius:8px;padding:6px 8px 6px 24px}.att li.cont::before{left:7px;top:13px}
 .nst{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut)}.nst b{font:700 22px "Barlow Semi Condensed",sans-serif;color:var(--ink)}
@@ -252,6 +256,7 @@ body.equipe #v-atribuicoes select{pointer-events:none;opacity:.65}</style><scrip
     <div class="row" style="margin-bottom:14px">
       <div style="flex:2 1 220px"><label for="fBusca">Buscar</label><input id="fBusca" type="search" placeholder="Título ou descrição"></div>
       <div style="flex:1 1 150px"><label for="fPes">Responsável</label><select id="fPes"></select></div>
+      <div style="flex:1 1 180px"><label for="fVin">Atribuição</label><select id="fVin"></select></div>
       <div style="flex:1 1 150px"><label for="fSt">Status</label><select id="fSt"><option value="">Todos</option><option>A fazer</option><option>Em andamento</option><option>Concluída</option><option value="atr">Atrasadas</option></select></div>
     </div>
     <p class="mut small" id="lCount"></p>
@@ -324,6 +329,8 @@ body.equipe #v-atribuicoes select{pointer-events:none;opacity:.65}</style><scrip
   <h2 id="dTit" style="margin:0">Atribuir tarefa</h2>
   <div><label for="dTitulo">Atividade</label><input id="dTitulo" required></div>
   <div class="two"><div><label for="dPes">Responsável</label><select id="dPes"></select></div><div><label for="dSt">Status</label><select id="dSt"><option>A fazer</option><option>Em andamento</option><option>Concluída</option></select></div></div>
+  <div><label for="dTipo">Tipo de atividade</label><select id="dTipo"></select></div>
+  <div><label for="dAtr">Atribuição da diretoria (regimento)</label><select id="dAtr"></select></div>
   <div><label for="dDesc">Descrição</label><textarea id="dDesc"></textarea></div>
   <div class="two"><div><label for="dIni">Início</label><input type="date" id="dIni"></div><div><label for="dEnt">Prazo de entrega</label><input type="date" id="dEnt"></div></div>
   <div class="two"><div><label for="dHi">Horário de início (opcional)</label><input type="time" id="dHi"></div><div><label for="dHf">Horário de término (opcional)</label><input type="time" id="dHf"></div></div>
@@ -381,6 +388,15 @@ const semIni=s=>{const d=pd(s);const w=(d.getDay()+6)%7;return addD(s,-w)};
 let db=null,reais=[],demo=false,nomes=['Pessoa 1','Pessoa 2','Pessoa 3'],formUrl='',planUrl='',calM=hoje().slice(0,7),calTipo='mes',calRef=hoje(),calCompleto=false,futuro=(()=>{try{return localStorage.getItem('cfut')!=='0'}catch(e){return true}})(),ocultos=new Set(),view='painel';
 
 const itens=()=>reais.length||!demo?reais:DEMO;
+let LISTAS=null;
+const TIPOS_PADRAO=['Capacitação ou treinamento','Palestra','Reunião','Evento','Visita ou ação de campo','Documento ou ofício','Projeto, edital ou parceria','Material didático','Relatório ou prestação de contas','Apoio na contingência','Outro'];
+const semPonto=t=>String(t).replace(/\.$/,'');
+function listas(){if(LISTAS)return LISTAS;return {tipos:TIPOS_PADRAO,atribuicoes:[...NUC.map(n=>({grupo:n.nome,itens:n.itens.map(semPonto)})),{grupo:'Estiagem',itens:EST.map(semPonto)},{grupo:'Contingência',itens:CON.map(semPonto)}]}}
+const vinc=(g,t)=>g+' · '+semPonto(t);
+const grupoDe=v=>String(v||'').split(' · ')[0];
+function opTipos(sel){const L=listas().tipos,x=sel&&!L.includes(sel)?[sel]:[];return '<option value="">—</option>'+[...L,...x].map(t=>`<option${t===sel?' selected':''}>${esc(t)}</option>`).join('')}
+function opVinc(sel){const G=listas().atribuicoes,todos=G.flatMap(g=>g.itens.map(t=>vinc(g.grupo,t)));
+  return '<option value="">Sem vínculo</option>'+G.map(g=>`<optgroup label="${esc(g.grupo)}">${g.itens.map(t=>{const v=vinc(g.grupo,t);return `<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`}).join('')}</optgroup>`).join('')+(sel&&!todos.includes(sel)?`<option selected>${esc(sel)}</option>`:'')}
 const cor=p=>{const i=nomes.findIndex(n=>norm(n)===norm(p));return i<0?'var(--p0)':'var(--p'+(i+1)+')'};
 const atrasada=it=>it.status!=='Concluída'&&it.entrega&&it.entrega<hoje();
 const canon=p=>nomes.find(n=>norm(n)===norm(p))||String(p||'').trim();
@@ -445,11 +461,12 @@ function rMes(){const[y,m]=calM.split('-').map(Number),f=new Date(y,m-1,1),t=hoj
   $('#agenda').innerHTML=dias.length?dias.map(d=>`<div class="card" style="margin-bottom:10px;padding:14px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 class="${d===t?'okc':''}">${brF(d)}</h3><button class="tog" data-d="${d}">+ Tarefa</button></div><div class="grid" style="gap:6px">${ord(porDia[d]).map(chip).join('')}</div></div>`).join(''):'<p class="mut">Nenhuma tarefa com prazo neste mês.</p><button class="pri" data-d="'+t+'">+ Atribuir tarefa</button>'}
 
 /* ---------- lista ---------- */
-function rLista(){const q=norm($('#fBusca').value),p=$('#fPes').value,s=$('#fSt').value;
-  const L=itens().filter(i=>(!q||norm(i.titulo+' '+i.descricao).includes(q))&&(!p||norm(i.pessoa)===norm(p))&&(!s||(s==='atr'?atrasada(i):i.status===s))).sort((a,b)=>(a.entrega||'9')<(b.entrega||'9')?-1:1);
+function rLista(){{const fv=$('#fVin'),cur=fv.value,G=listas().atribuicoes;fv.innerHTML='<option value="">Todas</option><option value="-">Sem vínculo</option>'+G.map(g=>`<optgroup label="${esc(g.grupo)}"><option value="g:${esc(g.grupo)}">Todo o grupo: ${esc(g.grupo)}</option>${g.itens.map(t=>`<option value="${esc(vinc(g.grupo,t))}">${esc(t)}</option>`).join('')}</optgroup>`).join('');fv.value=cur;if(fv.value!==cur)fv.value=''}
+  const q=norm($('#fBusca').value),p=$('#fPes').value,s=$('#fSt').value,vn=$('#fVin').value;
+  const L=itens().filter(i=>(!q||norm(i.titulo+' '+i.descricao).includes(q))&&(!p||norm(i.pessoa)===norm(p))&&(!s||(s==='atr'?atrasada(i):i.status===s))&&(!vn||(vn==='-'?!i.atribuicao:vn.startsWith('g:')?grupoDe(i.atribuicao)===vn.slice(2):i.atribuicao===vn))).sort((a,b)=>(a.entrega||'9')<(b.entrega||'9')?-1:1);
   $('#lCount').textContent=L.length+' de '+itens().length+' atividades';
   $('#lBody').innerHTML=L.map(i=>{const k=atrasada(i)?'a':i.status==='Concluída'?'c':i.status==='Em andamento'?'e':'';
-    return `<tr data-id="${esc(i.id)}"><td><b>${esc(i.titulo)}</b>${i.descricao?`<div class="small mut">${esc(i.descricao.slice(0,120))}</div>`:''}</td><td><span class="who"><span class="dot" style="--c:${cor(i.pessoa)}"></span>${esc(i.pessoa)}</span></td><td class="nowrap">${brF(i.inicio)}${i.horaIni?'<div class="small mut">'+esc(i.horaIni)+'</div>':''}</td><td class="nowrap ${k==='a'?'late':''}">${brF(i.entrega)}${i.horaFim?'<div class="small mut">até '+esc(i.horaFim)+'</div>':''}</td><td><span class="pill ${k}">${atrasada(i)?'Atrasada':esc(i.status)}</span></td><td class="small mut">${i.origem==='atribuida'?'Atribuída por você':'Formulário'}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Nenhuma atividade encontrada.</td></tr>'}
+    return `<tr data-id="${esc(i.id)}"><td><b>${esc(i.titulo)}</b>${i.tipo?` <span class="tag">${esc(i.tipo)}</span>`:''}${i.atribuicao?`<div class="vin">↳ ${esc(i.atribuicao)}</div>`:''}${i.descricao?`<div class="small mut">${esc(i.descricao.slice(0,120))}</div>`:''}</td><td><span class="who"><span class="dot" style="--c:${cor(i.pessoa)}"></span>${esc(i.pessoa)}</span></td><td class="nowrap">${brF(i.inicio)}${i.horaIni?'<div class="small mut">'+esc(i.horaIni)+'</div>':''}</td><td class="nowrap ${k==='a'?'late':''}">${brF(i.entrega)}${i.horaFim?'<div class="small mut">até '+esc(i.horaFim)+'</div>':''}</td><td><span class="pill ${k}">${atrasada(i)?'Atrasada':esc(i.status)}</span></td><td class="small mut">${i.origem==='atribuida'?'Atribuída por você':'Formulário'}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Nenhuma atividade encontrada.</td></tr>'}
 
 /* ---------- navegação ---------- */
 function render(){if(typeof rWidget==='function'&&modoWidget)rWidget();if(typeof mostrarRep==='function'&&!$('#ovVer').hidden)mostrarRep();$('#demoBan').hidden=!(demo&&!reais.length);
@@ -466,7 +483,7 @@ let atual=null;
 function abrir(it){atual=it||null;const v=it||{};
   $('#dTit').textContent=it?'Editar atividade':'Atribuir tarefa';
   $('#dPes').innerHTML=[...new Set([...nomes,v.pessoa].filter(Boolean))].map(n=>`<option>${esc(n)}</option>`).join('');
-  $('#dTitulo').value=v.titulo||'';$('#dPes').value=v.pessoa||nomes[0];$('#dSt').value=v.status||'A fazer';$('#dDesc').value=v.descricao||'';
+  $('#dTitulo').value=v.titulo||'';$('#dTipo').innerHTML=opTipos(v.tipo||'');$('#dAtr').innerHTML=opVinc(v.atribuicao||'');$('#dPes').value=v.pessoa||nomes[0];$('#dSt').value=v.status||'A fazer';$('#dDesc').value=v.descricao||'';
   $('#dIni').value=v.inicio||hoje();$('#dEnt').value=v.entrega||'';$('#dHi').value=v.horaIni||'';$('#dHf').value=v.horaFim||'';$('#dConc').value=v.concluidaEm||'';
   $('#dConcBox').hidden=$('#dSt').value!=='Concluída';$('#dDel').hidden=true;$('#dTitulo').readOnly=!!it;$('#dPes').disabled=!!it;$('#dDel').textContent='Excluir';
   $('#dInfo').textContent=it?(it.origem==='atribuida'?'Atribuída por você.':'Veio do formulário.')+(String(it.id).startsWith('d')?' Exemplo: não será salva.':''):'';
@@ -481,7 +498,7 @@ $('#dDel').addEventListener('click',async()=>{if($('#dDel').textContent==='Exclu
   reais=reais.filter(i=>i.id!==atual.id);render();fechar();if(db)try{await db.doc('atividades/'+atual.id).delete()}catch(e){aviso('Não foi possível excluir: '+e.message)}});
 $('#frm').addEventListener('submit',async e=>{e.preventDefault();
   const novo=!atual||String(atual.id).startsWith('d'),st=$('#dSt').value;
-  const it={...(novo?{}:atual),id:novo?hash($('#dPes').value+$('#dTitulo').value):atual.id,titulo:$('#dTitulo').value.trim(),pessoa:$('#dPes').value,descricao:$('#dDesc').value.trim(),inicio:$('#dIni').value||null,entrega:$('#dEnt').value||null,horaIni:$('#dHi').value||null,horaFim:$('#dHf').value||null,status:st,concluidaEm:st==='Concluída'?($('#dConc').value||hoje()):null,origem:novo?'atribuida':(atual.origem||'formulario'),atualizadoEm:new Date().toISOString()};
+  const it={...(novo?{}:atual),id:novo?hash($('#dPes').value+$('#dTitulo').value):atual.id,titulo:$('#dTitulo').value.trim(),tipo:$('#dTipo').value,atribuicao:$('#dAtr').value,pessoa:$('#dPes').value,descricao:$('#dDesc').value.trim(),inicio:$('#dIni').value||null,entrega:$('#dEnt').value||null,horaIni:$('#dHi').value||null,horaFim:$('#dHf').value||null,status:st,concluidaEm:st==='Concluída'?($('#dConc').value||hoje()):null,origem:novo?'atribuida':(atual.origem||'formulario'),atualizadoEm:new Date().toISOString()};
   if(!it.titulo)return;
   await salvar([it]);
   if(novo){const m=`Olá, ${it.pessoa}! Nova atividade para você:\n\n${it.titulo}${it.descricao?'\n'+it.descricao:''}\nPrazo: ${brF(it.entrega)}${hs(it)?'\nHorário: '+hs(it):''}\n\nEla já recebeu um e-mail automático e pode atualizar pelo app:\nhttps://capacitacao-defesacivil-petropolis.github.io/`;
@@ -490,7 +507,7 @@ $('#sCopy').addEventListener('click',async()=>{try{await navigator.clipboard.wri
 
 async function salvar(lista){for(const it of lista){const k=reais.findIndex(i=>i.id===it.id);it._nova=k<0;if(k<0)reais.push(it);else reais[k]=it}
   demo=false;render();
-  for(const it of lista){try{const d=await apiP({acao:'salvar',t:tok(),a:{nova:it._nova,titulo:it.titulo,pessoa:it.pessoa,status:it.status,descricao:it.descricao||'',inicio:it.inicio||'',entrega:it.entrega||'',horaIni:it.horaIni||'',horaFim:it.horaFim||''}});receber(d)}catch(e){aviso('Erro ao salvar "'+it.titulo+'": '+e.message);break}}}
+  for(const it of lista){try{const d=await apiP({acao:'salvar',t:tok(),a:{nova:it._nova,titulo:it.titulo,pessoa:it.pessoa,status:it.status,descricao:it.descricao||'',inicio:it.inicio||'',entrega:it.entrega||'',horaIni:it.horaIni||'',horaFim:it.horaFim||'',tipo:it.tipo||'',atribuicao:it.atribuicao||''}});receber(d)}catch(e){aviso('Erro ao salvar "'+it.titulo+'": '+e.message);break}}}
 function aviso(t){$('#dbBan').hidden=false;$('#dbBan').querySelector('span').textContent=t}
 
 /* ---------- importação ---------- */
@@ -558,7 +575,7 @@ $('#bNova').addEventListener('click',()=>abrir());
 $('#bDemo').addEventListener('click',()=>{demo=false;render()});
 $('#per').addEventListener('change',()=>{$('#cusBox').hidden=$('#per').value!=='cus';rPainel()});
 $('#pIni').addEventListener('change',rPainel);$('#pFim').addEventListener('change',rPainel);
-['#fBusca','#fPes','#fSt'].forEach(s=>$(s).addEventListener('input',rLista));
+['#fBusca','#fPes','#fSt','#fVin'].forEach(s=>$(s).addEventListener('input',rLista));
 const PASSO={dia:[0,1],sem:[0,7],mes:[1,0],tri:[3,0],qua:[4,0],smt:[6,0],ano:[12,0]};
 const mover=n=>{const[mm,dd]=PASSO[calTipo];if(dd)calRef=addD(calRef,n*dd);else{const d=pd(calRef);calRef=ymd(new Date(d.getFullYear(),d.getMonth()+n*mm,1))}rCal()};
 $('#cPrev').addEventListener('click',()=>mover(-1));$('#cNext').addEventListener('click',()=>mover(1));$('#cHoje').addEventListener('click',()=>{calRef=hoje();rCal()});
@@ -806,17 +823,19 @@ function rAtrib(){const ops=['Você',...nomes];
     const st=eq?`<div class="nst"><span><b>${eq.filter(i=>i.status==='Em andamento').length}</b> em andamento</span><span><b class="${eq.filter(atrasada).length?'late':''}">${eq.filter(atrasada).length}</b> atrasadas</span><span><b>${eq.filter(i=>i.status==='Concluída').length}</b> concluídas</span></div>`:'';
     return `<article class="nuc" style="--c:${n.cor}"><div class="nh"><span class="ico">${SV[n.id]}</span><div><h3>${esc(n.nome)}</h3><span class="small mut">${esc(n.art)}${n.sub?' · '+esc(n.sub):''}</span></div></div>
     <div><label for="r-${n.id}">Responsável</label><select id="r-${n.id}" data-nuc="${n.id}"><option value="">A definir</option>${ops.map(o=>`<option${o===p?' selected':''}>${esc(o)}</option>`).join('')}</select></div>${st}
-    <ul class="att">${n.itens.map(t=>`<li${/^Durante a contingência/.test(t)?' class="cont"':''}>${esc(t)}</li>`).join('')}</ul>
+    ${(()=>{const k=itens().filter(i=>grupoDe(i.atribuicao)===n.nome).length;return k?`<p class="nvin"><button type="button" class="vc" data-vin="g:${esc(n.nome)}">${k}</button> atividade${k>1?'s':''} vinculada${k>1?'s':''} a este núcleo</p>`:''})()}
+    <ul class="att">${n.itens.map(t=>{const v=vinc(n.nome,t),k=itens().filter(i=>i.atribuicao===v).length;return `<li${/^Durante a contingência/.test(t)?' class="cont"':''}>${esc(t)}${k?`<button type="button" class="vc" data-vin="${esc(v)}" title="Ver as atividades">${k}</button>`:''}</li>`}).join('')}</ul>
     <button type="button" class="atb" data-nucp="${n.id}">+ Atribuir tarefa a este núcleo</button></article>`}).join('');
   const L=modoCont?CON:EST;
   $('#aModo').className='modo '+(modoCont?'con':'est');
   $('#aModo').innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><button type="button" class="mbtn" data-modo="0" style="--ic:#b7791f" aria-pressed="${!modoCont}">${SV.sol} Estiagem</button><button type="button" class="mbtn" data-modo="1" style="--ic:#d32f2f" aria-pressed="${modoCont}">${SV.chuva} Contingência</button></div><span class="small mut">${modoCont?'Art. 48 · emergências e desastres':'Art. 47 · fora do período de chuvas'}</span></div>
   <p style="margin:14px 0 0;font-size:18px">${modoCont?'Na contingência, a equipe inteira passa a apoiar a resposta:':'Na estiagem, a equipe se dedica a preparar e fortalecer:'}</p>
-  <div class="passos">${L.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`;
+  <div class="passos">${L.map(t=>{const g=modoCont?'Contingência':'Estiagem',v=vinc(g,t),k=itens().filter(i=>i.atribuicao===v).length;return `<div>${esc(t)}${k?`<button type="button" class="vc" data-vin="${esc(v)}">${k}</button>`:''}</div>`}).join('')}</div>`;
   $('#aDev').innerHTML=DEV.map(t=>`<li>${esc(t)}</li>`).join('');$('#aCom').innerHTML=COM.map(t=>`<li>${esc(t)}</li>`).join('');
   if(!$('#aCargos').children.length)$('#aCargos').innerHTML=CARGOS.map(c=>`<details class="cg"><summary><span>${esc(c.t)}</span><span class="small mut">${esc(c.a)} · ${c.i.length} atribuições</span></summary><p class="mut" style="margin:0 0 10px">${esc(c.l)}</p><ol>${c.i.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details>`).join('')}
 document.addEventListener('change',e=>{const sl=e.target.closest('[data-nuc]');if(!sl)return;nucleos={...nucleos,[sl.dataset.nuc]:sl.value};salvarCfg();rAtrib()});
 document.addEventListener('click',e=>{const m=e.target.closest('[data-modo]');if(m){modoCont=m.dataset.modo==='1';rAtrib();return}
+  const vc=e.target.closest('[data-vin]');if(vc){location.hash='atividades';setTimeout(()=>{rLista();$('#fVin').value=vc.dataset.vin;rLista()},0);return}
   const b=e.target.closest('[data-nucp]');if(b){const n=NUC.find(x=>x.id===b.dataset.nucp),p=nucleos[n.id];abrir();if(p&&nomes.includes(p))$('#dPes').value=p;$('#dDesc').value='Núcleo: '+n.nome}});
 
 /* ---------- e-mails ---------- */
@@ -1046,7 +1065,7 @@ async function lerJ(r){const t=await r.text();let d;try{d=JSON.parse(t)}catch(x)
 const apiG=q=>fetch(API+'?'+q).then(lerJ);
 const apiP=c=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(c)}).then(lerJ);
 let papel='';
-function receber(d){papel=d.papel;const dir=papel==='diretor';document.body.classList.toggle('equipe',!dir);
+function receber(d){papel=d.papel;if(d.listas&&d.listas.tipos)LISTAS=d.listas;const dir=papel==='diretor';document.body.classList.toggle('equipe',!dir);
   nomes=dir?d.equipe.slice():[d.nome];
   $('#bNova').textContent=dir?'+ Atribuir tarefa':'+ Nova atividade';
   const sub=document.querySelector('.top .sub');if(sub)sub.textContent='Diretoria de Projetos · Defesa Civil de Petrópolis · '+d.nome+(dir?' (diretor)':'');
