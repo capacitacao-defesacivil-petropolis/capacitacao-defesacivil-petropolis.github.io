@@ -114,8 +114,9 @@ var API='https://script.google.com/macros/s/AKfycbx-jvS4k4TiGZhyLcAo3uNeKgNuPmx7
 var TK='dp_token',EM='dp_email',GID='1080393115376-onbma7olp8ceqotvv4pasht4gf1i4sbq.apps.googleusercontent.com';
 var tok=function(){return localStorage.getItem(TK)||''};
 (function(){var m=location.hash.match(/[#&]t=([^&]+)/);if(m){localStorage.setItem(TK,decodeURIComponent(m[1]));history.replaceState(null,'',location.pathname+location.search)}})();
+function buscar(u,o,n){return fetch(u,o).catch(function(e){if(n>0)return new Promise(function(r){setTimeout(r,1500)}).then(function(){return buscar(u,o,n-1)});throw new Error('Sem conexão com o servidor agora. Confira a internet e tente de novo.')})}
 function api(q,corpo){var o=corpo?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(corpo)}:{};
-  return fetch(corpo?API:API+'?'+q,o).then(function(r){return r.text()}).then(function(t){var d;try{d=JSON.parse(t)}catch(x){throw new Error('O servidor não respondeu como esperado. Tente de novo em instantes.')}
+  return buscar(corpo?API:API+'?'+q,o,2).then(function(r){return r.text()}).then(function(t){var d;try{d=JSON.parse(t)}catch(x){throw new Error('O servidor não respondeu como esperado. Tente de novo em instantes.')}
     if(d&&d.erro){var e=new Error(d.erro);e.login=d.login;throw e}return d})}
 var D=null,view='hoje',filtro='abertas',pesF='',calM='',diaSel='',busy=false;
 var hoje=function(){return ymd(new Date())};

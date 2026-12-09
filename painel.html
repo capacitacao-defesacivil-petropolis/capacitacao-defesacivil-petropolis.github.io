@@ -1141,8 +1141,9 @@ const API='https://script.google.com/macros/s/AKfycbx-jvS4k4TiGZhyLcAo3uNeKgNuPm
 const tok=()=>localStorage.getItem('dp_token')||'';
 async function lerJ(r){const t=await r.text();let d;try{d=JSON.parse(t)}catch(x){throw new Error('o servidor não respondeu como esperado')}
   if(d&&d.erro){if(d.login){localStorage.removeItem('dp_token');localStorage.removeItem('dp_cache');location.replace('index.html')}throw new Error(d.erro)}return d}
-const apiG=q=>fetch(API+'?'+q).then(lerJ);
-const apiP=c=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(c)}).then(lerJ);
+function buscar(u,o,n){return fetch(u,o).catch(function(e){if(n>0)return new Promise(function(r){setTimeout(r,1500)}).then(function(){return buscar(u,o,n-1)});throw new Error('Sem conexão com o servidor agora. Confira a internet e tente de novo.')})}
+const apiG=q=>buscar(API+'?'+q,{},2).then(lerJ);
+const apiP=c=>buscar(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(c)},2).then(lerJ);
 var papel='';
 function receber(d){papel=d.papel;nomeDir=d.diretor||(d.papel==='diretor'?d.nome:'');if(d.listas&&d.listas.tipos)LISTAS=d.listas;const dir=papel==='diretor';document.body.classList.toggle('equipe',!dir);
   if(!dir&&(!location.hash||location.hash==='#painel'))location.replace('#atividades');
