@@ -421,7 +421,7 @@ const nSt=s=>{const n=norm(s);if(n.startsWith('conclu'))return 'Concluída';if(n
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const semIni=s=>{const d=pd(s);const w=(d.getDay()+6)%7;return addD(s,-w)};
 
-let db=null,reais=[],demo=false,nomes=['Pessoa 1','Pessoa 2','Pessoa 3'],formUrl='',planUrl='',calM=hoje().slice(0,7),calTipo='mes',calRef=hoje(),calCompleto=false,futuro=(()=>{try{return localStorage.getItem('cfut')!=='0'}catch(e){return true}})(),ocultos=new Set(),view='painel';
+let db=null,reais=[],demo=false,nomes=['Pessoa 1','Pessoa 2','Pessoa 3'],formUrl='',planUrl='',calM=hoje().slice(0,7),calTipo='mes',calRef=hoje(),calCompleto=(()=>{try{return localStorage.getItem('ccomp')!=='0'}catch(e){return true}})(),futuro=(()=>{try{return localStorage.getItem('cfut')!=='0'}catch(e){return true}})(),ocultos=new Set(),view='painel';
 
 const itens=()=>reais.length||!demo?reais:DEMO;
 const linkOk=u=>{u=String(u||'').trim();return /^https:\/\//i.test(u)?u:''};
@@ -627,7 +627,7 @@ document.addEventListener('click',e=>{if(e.target.closest('a.lk'))return;const i
   if(id){const it=itens().find(i=>i.id===id.dataset.id);if(it){abrir(it);return}}
   const p=e.target.closest('#cFil [data-p]');if(p){const k=norm(p.dataset.p);ocultos.has(k)?ocultos.delete(k):ocultos.add(k);rCal();return}
   const fb=e.target.closest('#cFut [data-f]');if(fb){futuro=fb.dataset.f==='1';try{localStorage.setItem('cfut',futuro?'1':'0')}catch(e2){}rCal();return}
-  if(e.target.closest('#cModo')){calCompleto=!calCompleto;rCal();return}
+  if(e.target.closest('#cModo')){calCompleto=!calCompleto;try{localStorage.setItem('ccomp',calCompleto?'1':'0')}catch(x){}rCal();return}
   const mb=e.target.closest('#cAlt [data-mes]');if(mb){calTipo='mes';calRef=mb.dataset.mes+'-01';rCal();window.scrollTo(0,0);return}
   const tb=e.target.closest('#cTipos [data-t]');if(tb){calTipo=tb.dataset.t;rCal();return}
   const dd=e.target.closest('#cAlt [data-dia]');if(dd){calTipo='dia';calRef=dd.dataset.dia;rCal();window.scrollTo(0,0);return}
@@ -787,7 +787,7 @@ function repHtml(t,ref,comLista){const[a,b]=intervalo(t,ref),L=doPeriodo(a,b),T=
   const resumo=`<div class="grid people" style="margin-bottom:18px">${nomes.filter(n=>!ocultos.has(norm(n))).map(n=>{const m=L.filter(i=>norm(i.pessoa)===norm(n));return `<div class="card" style="padding:14px"><div class="who"><span class="dot" style="--c:${cor(n)}"></span><h3>${esc(n)}</h3></div><div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0 0"><div><b>${m.length}</b><span>no período</span></div><div><b>${m.filter(i=>i.status==='Concluída').length}</b><span>concluídas</span></div><div><b class="${m.filter(atrasada).length?'late':''}">${m.filter(atrasada).length}</b><span>atrasadas</span></div></div></div>`}).join('')}</div>`;
   const anual=(y0,m0,nm)=>`<div class="anos">${[...Array(nm)].map((_,k0)=>{const f=new Date(y0,m0-1+k0,1),y=f.getFullYear(),m=f.getMonth(),off=(f.getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),ym=y+'-'+pad(m+1),qt=L.filter(i=>i._d.startsWith(ym)).length;
     let c=DS.map(x=>`<span class="mh">${x[0]}</span>`).join('')+'<span></span>'.repeat(off);
-    for(let k=1;k<=nd;k++){const d=ym+'-'+pad(k),its=L.filter(i=>i._d===d);if(d<a||d>b){c+=`<span class="md fo">${k}</span>`;continue}c+=`<button type="button" class="md${its.length?' tem':''}${d===T?' hj':''}" data-dia="${d}"${its.length?' title="'+its.length+(its.length===1?' atividade':' atividades')+'"':''}>${k}<i>${its.slice(0,3).map(i=>`<em style="--c:${cor(i.pessoa)}"></em>`).join('')}</i></button>`}
+    for(let k=1;k<=nd;k++){const d=ym+'-'+pad(k),its=L.filter(i=>i._d===d);if(d<a||d>b){c+=`<span class="md fo">${k}</span>`;continue}const ed=verEsc()?escDia(d):[];c+=`<button type="button" class="md${its.length?' tem':''}${d===T?' hj':''}" data-dia="${d}"${ed.length?' style="box-shadow:inset 0 -3px 0 '+ESC_COR[ed[0].k]+'"':''}${its.length||ed.length?' title="'+esc([its.length?its.length+(its.length===1?' atividade':' atividades'):'',...ed.map(x=>'📚 '+x.t)].filter(Boolean).join(' · '))+'"':''}>${k}<i>${its.slice(0,3).map(i=>`<em style="--c:${cor(i.pessoa)}"></em>`).join('')}</i></button>`}
     return `<div class="card mini"><div class="row" style="justify-content:space-between;align-items:baseline"><h3>${MES[m].charAt(0).toUpperCase()+MES[m].slice(1)}</h3><span class="small mut">${qt} ${qt===1?'atividade':'atividades'}</span></div><div class="mg">${c}</div></div>`}).join('')}</div>`;
   let h='';
   if(t==='dia'){const and=doPeriodo('0000-00-00','9999-99-99').filter(i=>i._d!==a&&i.status!=='Concluída'&&(i.inicio||'0')<=a&&(i.entrega||'9')>=a);
