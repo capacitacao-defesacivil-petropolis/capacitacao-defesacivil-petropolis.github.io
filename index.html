@@ -71,6 +71,7 @@ nav button svg{width:24px;height:24px}nav button[aria-current]{color:var(--band)
 .cod{font:700 28px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:8px;text-align:center}
 .lnk{background:none;border:0;color:var(--band);font:600 15px Barlow,sans-serif;padding:12px 0;min-height:44px;text-decoration:underline}
 @media(prefers-color-scheme:dark){.lnk{color:#8fb4ff}}
+@keyframes gira{to{transform:rotate(360deg)}}.ib.gira{animation:gira 1s linear infinite}
 .hb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:440px){header h1{font-size:20px}.ib.txt{padding:0 9px;font-size:13px;min-height:38px}.ib{min-width:38px;min-height:38px}}.ib.txt{font:600 14px Barlow,sans-serif;padding:0 12px}
 </style>
@@ -182,19 +183,19 @@ function comGoogle(r){var el=$('#gbtn');if(el)el.innerHTML='<span class="mut">En
 function pedirCodigo(email){var b=$('#lOk');if(b){b.disabled=true;b.textContent='Enviando…'}
   api('acao=entrar&email='+encodeURIComponent(email)).then(function(){localStorage.setItem(EM,email);telaLogin('','codigo')})
    .catch(function(e){telaLogin(e.message)})}
-function carregar(msg){if(!tok()){telaLogin();return}busy=true;$('#bRef').disabled=true;
-  api('acao=dados&t='+encodeURIComponent(tok())).then(function(d){D=d;busy=false;$('#bRef').disabled=false;mostrar(true);
-    $('#quem').textContent=d.papel==='diretor'?(d.nome+' · diretor · vê toda a equipe'):(d.nome+' · suas atividades');
-    $('#navEq').hidden=d.papel!=='diretor';$('#bPc').hidden=false;$('#bPlan').hidden=!(d.papel==='diretor'&&d.planilha);
-    if(window.innerWidth>=900&&!/[?&]m=1/.test(location.search)){location.replace('painel.html');return}
-    render();if(msg)toast(msg)}).catch(function(e){busy=false;$('#bRef').disabled=false;
-    if(e.login){localStorage.removeItem(TK);telaLogin(e.message);return}
+function aplicar(d,msg){D=d;mostrar(true);
+  $('#quem').textContent=d.papel==='diretor'?(d.nome+' · diretor · vê toda a equipe'):(d.nome+' · suas atividades');
+  $('#navEq').hidden=d.papel!=='diretor';$('#bPc').hidden=false;$('#bPlan').hidden=!(d.papel==='diretor'&&d.planilha);
+  if(window.innerWidth>=900&&!/[?&]m=1/.test(location.search)){location.replace('painel.html');return false}
+  if(!$('#ov').hidden)return true;
+  render();if(msg)toast(msg);return true}
+function carregar(msg){if(!tok()){telaLogin();return}busy=true;$('#bRef').disabled=true;$('#bRef').classList.add('gira');
+  if(!D){try{var c=JSON.parse(localStorage.getItem('dp_cache')||'null');if(c&&c.atividades&&aplicar(c)===false)return}catch(x){}}
+  api('acao=dados&t='+encodeURIComponent(tok())).then(function(d){busy=false;$('#bRef').disabled=false;$('#bRef').classList.remove('gira');
+    try{localStorage.setItem('dp_cache',JSON.stringify(d))}catch(x){}aplicar(d,msg)}).catch(function(e){busy=false;$('#bRef').disabled=false;$('#bRef').classList.remove('gira');
+    if(e.login){localStorage.removeItem(TK);localStorage.removeItem('dp_cache');telaLogin(e.message);return}
+    if(D){toast('Sem conexão com a planilha. Mostrando a última versão.');return}
     $('#main').innerHTML='<div class="card" style="margin-top:20px"><h2>Não foi possível carregar</h2><p>'+esc(e.message)+'</p><button class="btn pri" onclick="location.reload()">Tentar de novo</button></div>'})}
-function opTipos(sel){var L=(D.listas&&D.listas.tipos)||[];if(sel&&L.indexOf(sel)<0)L=L.concat([sel]);
-  return '<option value="">—</option>'+L.map(function(t){return '<option'+(t===sel?' selected':'')+'>'+esc(t)+'</option>'}).join('')}
-function opVinc(sel){var G=(D.listas&&D.listas.atribuicoes)||[],achou=false;
-  var h='<option value="">Sem vínculo</option>'+G.map(function(g){return '<optgroup label="'+esc(g.grupo)+'">'+g.itens.map(function(t){var v=g.grupo+' · '+t;if(v===sel)achou=true;return '<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</optgroup>'}).join('');
-  return h+(sel&&!achou?'<option selected>'+esc(sel)+'</option>':'')}
 function abrir(it,dia){var dir=D.papel==='diretor',v=it||{status:'A fazer',inicio:dia||hoje(),entrega:dia||''},novo=!it;
   $('#frm').innerHTML='<h2 style="font-size:22px">'+(novo?(dir?'Atribuir atividade':'Nova atividade'):'Atualizar atividade')+'</h2>'+
    '<label for="fT">Atividade</label><input id="fT" required value="'+esc(v.titulo||'')+'"'+(novo?'':' readonly')+'>'+
@@ -229,7 +230,7 @@ $('#frm').addEventListener('submit',function(e){e.preventDefault();if(busy)retur
   if($('#fL').value.trim()&&!obj.link){toast('O link precisa começar com https://');return}
   if(novo&&D.atividades.some(function(x){return x.pessoa===obj.pessoa&&x.titulo.toLowerCase()===obj.titulo.toLowerCase()})){toast('Já existe uma atividade com esse título para '+obj.pessoa+'. Abra ela na lista para atualizar.');return}
   busy=true;$('#fS').disabled=true;$('#fS').textContent='Salvando…';
-  api(null,{acao:'salvar',t:tok(),a:obj}).then(function(d){busy=false;D=d;$('#ov').hidden=true;render();toast(novo&&dir?'Salvo. E-mail enviado para '+obj.pessoa+'.':'Salvo.')})
+  api(null,{acao:'salvar',t:tok(),a:obj}).then(function(d){busy=false;D=d;try{localStorage.setItem('dp_cache',JSON.stringify(d))}catch(x){}$('#ov').hidden=true;render();toast(novo&&dir?'Salvo. E-mail enviado para '+obj.pessoa+'.':'Salvo.')})
    .catch(function(err){busy=false;$('#fS').disabled=false;$('#fS').textContent='Salvar';if(err.login){$('#ov').hidden=true;localStorage.removeItem(TK);telaLogin(err.message);return}toast('Erro: '+err.message)})});
 document.addEventListener('submit',function(e){var f=e.target;
   if(f.id==='fEm'){e.preventDefault();var em=$('#lEm').value.trim().toLowerCase();if(em)pedirCodigo(em)}
@@ -242,7 +243,7 @@ document.addEventListener('click',function(e){var id=e.target.id;
   else if(id==='lNovo')pedirCodigo(localStorage.getItem(EM)||'');
   else if(id==='bPc')location.href='painel.html';
   else if(id==='bPlan'&&D&&D.planilha)window.open(D.planilha,'_blank','noopener');
-  else if(id==='bSair'&&confirm('Sair deste aparelho?')){localStorage.removeItem(TK);try{google.accounts.id.disableAutoSelect()}catch(x){}telaLogin()}});
+  else if(id==='bSair'&&confirm('Sair deste aparelho?')){localStorage.removeItem(TK);localStorage.removeItem('dp_cache');D=null;try{google.accounts.id.disableAutoSelect()}catch(x){}telaLogin()}});
 $('#fab').addEventListener('click',function(){abrir(null,view==='agenda'?diaSel:null)});
 $('#bRef').addEventListener('click',function(){if(!busy)carregar('Atualizado.')});
 carregar();

@@ -537,7 +537,7 @@ $('#sCopy').addEventListener('click',async()=>{try{await navigator.clipboard.wri
 
 async function salvar(lista){for(const it of lista){const k=reais.findIndex(i=>i.id===it.id);it._nova=k<0;if(k<0)reais.push(it);else reais[k]=it}
   demo=false;render();
-  for(const it of lista){try{const d=await apiP({acao:'salvar',t:tok(),a:{nova:it._nova,titulo:it.titulo,pessoa:it.pessoa,status:it.status,descricao:it.descricao||'',inicio:it.inicio||'',entrega:it.entrega||'',horaIni:it.horaIni||'',horaFim:it.horaFim||'',tipo:it.tipo||'',atribuicao:it.atribuicao||'',link:it.link||''}});receber(d)}catch(e){aviso('Erro ao salvar "'+it.titulo+'": '+e.message);break}}}
+  for(const it of lista){try{const d=await apiP({acao:'salvar',t:tok(),a:{nova:it._nova,titulo:it.titulo,pessoa:it.pessoa,status:it.status,descricao:it.descricao||'',inicio:it.inicio||'',entrega:it.entrega||'',horaIni:it.horaIni||'',horaFim:it.horaFim||'',tipo:it.tipo||'',atribuicao:it.atribuicao||'',link:it.link||''}});receber(d);guardar(d)}catch(e){aviso('Erro ao salvar "'+it.titulo+'": '+e.message);break}}}
 function aviso(t){$('#dbBan').hidden=false;$('#dbBan').querySelector('span').textContent=t}
 
 /* ---------- importação ---------- */
@@ -1137,7 +1137,7 @@ rEquipe();rota();
 const API='https://script.google.com/macros/s/AKfycbx-jvS4k4TiGZhyLcAo3uNeKgNuPmx7F6V3xiPJ6__QNQ1u_13j6IZ3JDmas7QMvKj-/exec';
 const tok=()=>localStorage.getItem('dp_token')||'';
 async function lerJ(r){const t=await r.text();let d;try{d=JSON.parse(t)}catch(x){throw new Error('o servidor não respondeu como esperado')}
-  if(d&&d.erro){if(d.login){localStorage.removeItem('dp_token');location.replace('index.html')}throw new Error(d.erro)}return d}
+  if(d&&d.erro){if(d.login){localStorage.removeItem('dp_token');localStorage.removeItem('dp_cache');location.replace('index.html')}throw new Error(d.erro)}return d}
 const apiG=q=>fetch(API+'?'+q).then(lerJ);
 const apiP=c=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(c)}).then(lerJ);
 var papel='';
@@ -1150,13 +1150,19 @@ function receber(d){papel=d.papel;nomeDir=d.diretor||(d.papel==='diretor'?d.nome
   const sub=document.querySelector('.top .sub');if(sub)sub.textContent='Diretoria de Projetos · Defesa Civil de Petrópolis · '+d.nome+(dir?' (diretor)':'');
   reais=d.atividades.map(i=>({...i,inicio:i.inicio||null,entrega:i.entrega||null,horaIni:i.horaIni||null,horaFim:i.horaFim||null,concluidaEm:i.concluidaEm||null,origem:'formulario'}));
   $('#dbBan').hidden=true;render();atualizarApp()}
+function aplicarCfg(c){if(!c)return;if(c.nucleos&&typeof c.nucleos==='object')nucleos={...nucleos,...c.nucleos};if(c.movidas&&typeof c.movidas==='object')movidas={...c.movidas};if(Array.isArray(c.apoios))apoios=c.apoios.filter(a=>a&&a.item&&a.apoio);if(c.formUrl)formUrl=c.formUrl;if(c.planUrl)planUrl=c.planUrl}
+function sincronizando(on){let el=document.getElementById('sync');if(!el){el=document.createElement('div');el.id='sync';el.textContent='Atualizando…';el.style.cssText='position:fixed;left:16px;bottom:16px;z-index:30;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;background:var(--band);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25)';document.body.appendChild(el)}el.hidden=!on}
+function guardar(d){try{localStorage.setItem('dp_cache',JSON.stringify(d))}catch(e){}}
+let primeiraVez=true;
 async function carregarTudo(){
-  try{const c=await apiG('acao=config&t='+encodeURIComponent(tok()));if(c.nucleos&&typeof c.nucleos==='object')nucleos={...nucleos,...c.nucleos};if(c.movidas&&typeof c.movidas==='object')movidas={...c.movidas};if(Array.isArray(c.apoios))apoios=c.apoios.filter(a=>a&&a.item&&a.apoio);if(c.formUrl)formUrl=c.formUrl;if(c.planUrl)planUrl=c.planUrl}catch(e){}
-  try{receber(await apiG('acao=dados&t='+encodeURIComponent(tok())))}catch(e){aviso('Não foi possível ler a planilha: '+e.message)}}
+  if(primeiraVez){primeiraVez=false;try{const c=JSON.parse(localStorage.getItem('dp_cache')||'null');if(c&&c.atividades){aplicarCfg(c.config);receber(c)}}catch(e){}}
+  sincronizando(true);
+  try{const d=await apiG('acao=dados&t='+encodeURIComponent(tok()));aplicarCfg(d.config);receber(d);guardar(d)}catch(e){aviso('Não foi possível ler a planilha: '+e.message)}
+  sincronizando(false)}
 if(!tok())location.replace('index.html');
 else{carregarTudo();setInterval(()=>{if(document.visibilityState==='visible')carregarTudo()},3*60*1000)}
 $('#bCel').addEventListener('click',()=>location.href='index.html?m=1');
-$('#bSair').addEventListener('click',()=>{if(confirm('Sair deste computador?')){localStorage.removeItem('dp_token');location.replace('index.html')}});
+$('#bSair').addEventListener('click',()=>{if(confirm('Sair deste computador?')){localStorage.removeItem('dp_token');localStorage.removeItem('dp_cache');location.replace('index.html')}});
 }
 </script>
 </body>
