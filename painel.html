@@ -377,7 +377,7 @@ body.equipe #v-atribuicoes select{pointer-events:none;opacity:.65}body.equipe #n
   <div class="two"><div><label for="dHi">Horário de início (opcional)</label><input type="time" id="dHi"></div><div><label for="dHf">Horário de término (opcional)</label><input type="time" id="dHf"></div></div>
   <div id="dConcBox"><label for="dConc">Concluída em</label><input type="date" id="dConc"></div>
   <p class="small mut" id="dInfo" style="margin:0"></p>
-  <div class="row" style="justify-content:space-between"><button type="button" class="dng" id="dDel">Excluir</button><div class="row"><button type="button" id="dCan">Cancelar</button><button class="pri">Salvar</button></div></div>
+  <div class="row" style="justify-content:space-between"><button type="button" class="dng" id="dDel">Excluir</button><div class="row"><button type="button" id="dCan">Cancelar</button><button class="pri" id="dSv">Salvar</button></div></div>
 </form>
 <div class="dlg" id="sent" hidden>
   <h2 style="margin:0">Tarefa salva</h2>
@@ -523,15 +523,15 @@ function rMes(){const[y,m]=calM.split('-').map(Number),f=new Date(y,m-1,1),t=hoj
 /* ---------- lista ---------- */
 function rLista(){{const fv=$('#fVin'),cur=fv.value,G=gruposEf().map(g=>({grupo:g.grupo,itens:g.its}));fv.innerHTML='<option value="">Todas</option><option value="-">Sem vínculo</option>'+G.map(g=>`<optgroup label="${esc(rotNuc(g.grupo))}"><option value="g:${esc(g.grupo)}">Todo o grupo: ${esc(g.grupo)}</option>${g.itens.map(({v,t})=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}</optgroup>`).join('');fv.value=cur;if(fv.value!==cur)fv.value=''}
   const q=norm($('#fBusca').value),p=$('#fPes').value,s=$('#fSt').value,vn=$('#fVin').value;
-  const L=itens().filter(i=>(!q||norm(i.titulo+' '+i.descricao).includes(q))&&(!p||norm(i.pessoa)===norm(p))&&(!s||(s==='atr'?atrasada(i):i.status===s))&&okTipo(i)&&(!vn||(vn==='-'?!i.atribuicao:vn.startsWith('g:')?grupoDe(i.atribuicao)===vn.slice(2):i.atribuicao===vn))).sort((a,b)=>(a.entrega||'9')<(b.entrega||'9')?-1:(a.entrega||'9')>(b.entrega||'9')?1:ordPrio(a,b));
-  $('#fTipoA').innerHTML=opTipoF();$('#tResA').innerHTML=resumoTipo(itens());
-  $('#lCount').textContent=L.length+' de '+itens().length+' atividades'+(tipoF?' (filtrando pelo tipo)':'');
+  const L=itensCal().filter(i=>(!q||norm(i.titulo+' '+(i.descricao||'')).includes(q))&&(!p||norm(i.pessoa)===norm(p))&&(!s||(s==='atr'?atrasada(i):i.status===s))&&okTipo(i)&&(!vn||(vn==='-'?!i.atribuicao:vn.startsWith('g:')?grupoDe(i.atribuicao)===vn.slice(2):i.atribuicao===vn))).sort((a,b)=>(a.entrega||'9')<(b.entrega||'9')?-1:(a.entrega||'9')>(b.entrega||'9')?1:ordPrio(a,b));
+  $('#fTipoA').innerHTML=opTipoF();$('#tResA').innerHTML=resumoTipo(itensCal());
+  $('#lCount').textContent=L.length+' de '+itensCal().length+' atividades'+(tipoF?' (filtrando pelo tipo)':'');
   $('#lBody').innerHTML=L.map(i=>{const k=atrasada(i)?'a':i.status==='Concluída'?'c':i.status==='Em andamento'?'e':'';
     return `<tr data-id="${esc(i.id)}"><td>${prioB(i)?prioB(i)+' ':''}<b>${esc(i.titulo)}</b>${linkOk(i.link)?` <a class="lk" href="${esc(linkOk(i.link))}" target="_blank" rel="noopener" title="Abrir o link no Drive">📎 Drive</a>`:''}${i.tipo?` <span class="tag">${esc(i.tipo)}</span>`:''}${i.atribuicao?`<div class="vin">↳ ${esc(i.atribuicao)}</div>`:''}${i.descricao?`<div class="small mut">${esc(i.descricao.slice(0,120))}</div>`:''}</td><td><span class="who"><span class="dot" style="--c:${cor(i.pessoa)}"></span>${esc(i.pessoa)}</span></td><td class="nowrap">${brF(i.inicio)}${i.horaIni?'<div class="small mut">'+esc(i.horaIni)+'</div>':''}</td><td class="nowrap ${k==='a'?'late':''}">${brF(i.entrega)}${i.horaFim?'<div class="small mut">até '+esc(i.horaFim)+'</div>':''}</td><td><span class="pill ${k}">${atrasada(i)?'Atrasada':esc(i.status)}</span></td><td class="small mut">${i.origem==='atribuida'?'Atribuída por você':'Formulário'}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Nenhuma atividade encontrada.</td></tr>'}
 
 /* ---------- navegação ---------- */
 function render(){if(typeof rWidget==='function'&&modoWidget)rWidget();if(typeof mostrarRep==='function'&&!$('#ovVer').hidden)mostrarRep();$('#demoBan').hidden=!(demo&&!reais.length);rLemb();
-  $('#fPes').innerHTML='<option value="">Todos</option>'+opEu()+nomes.map(n=>`<option>${esc(n)}</option>`).join('');
+  $('#fPes').innerHTML='<option value="">Todos</option>'+opEu()+[...new Set([...DIRS,...(EQT||nomes)])].filter(n=>n!==meuNome).map(n=>`<option>${esc(n)}</option>`).join('');
   if(view==='painel')rPainel();else if(view==='calendario')rCal();else if(view==='atividades')rLista();else if(view==='atribuicoes')rAtrib()}
 function rota(){const v=location.hash.slice(1);view=['painel','atribuicoes','calendario','atividades','importar','equipe'].includes(v)?v:'painel';
   document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='v-'+view);
@@ -541,7 +541,7 @@ addEventListener('hashchange',rota);
 
 /* ---------- diálogo ---------- */
 let atual=null;
-function abrir(it){atual=it||null;const v=it||{};
+function abrir(it){atual=it||null;const v=it||{};$('#frm').querySelectorAll('input,select,textarea').forEach(x=>x.disabled=false);$('#dSv').hidden=false;$('#dCan').textContent='Cancelar';
   $('#dTit').textContent=it?'Editar atividade':'Atribuir tarefa';
   $('#dPes').innerHTML=opEu()+[...new Set([...nomes,v.pessoa].filter(x=>x&&x!==meuNome))].map(n=>`<option>${esc(n)}</option>`).join('');
   $('#dTitulo').value=v.titulo||'';$('#dLink').value=v.link||'';mostraLink();$('#dTipo').innerHTML=opTipos(v.tipo||'');$('#dPri').value=v.prioridade||'';$('#dAtr').innerHTML=opVinc(v.atribuicao||'');$('#dPes').value=v.pessoa||nomes[0];$('#dSt').value=v.status||'A fazer';$('#dDesc').value=v.descricao||'';
@@ -550,6 +550,8 @@ function abrir(it){atual=it||null;const v=it||{};
   $('#dInfo').textContent=it?(it.origem==='atribuida'?'Atribuída por você.':'Veio do formulário.')+(String(it.id).startsWith('d')?' Exemplo: não será salva.':''):'';
   $('#frm').hidden=false;$('#sent').hidden=true;$('#ov').hidden=false;$('#dTitulo').focus()}
 const fechar=()=>{$('#ov').hidden=true};
+function abrirLeitura(it){abrir(it);atual=null;$('#frm').querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true);$('#dSv').hidden=true;$('#dDel').hidden=true;$('#dCan').textContent='Fechar';
+  $('#dTit').textContent='Atividade de '+(typeof meuNome!=='undefined'&&it.pessoa===meuNome?'você':it.pessoa);$('#dInfo').textContent='Só para consulta: quem altera é o responsável ou a direção.'+(it.atualizado?' Última atualização: '+it.atualizado+'.':'');mostraLink()}
 $('#dSt').addEventListener('change',()=>{const c=$('#dSt').value==='Concluída';$('#dConcBox').hidden=!c;if(c&&!$('#dConc').value)$('#dConc').value=hoje()});
 $('#dCan').addEventListener('click',fechar);$('#sOk').addEventListener('click',fechar);
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')fechar()});
@@ -644,7 +646,7 @@ const mover=n=>{const[mm,dd]=PASSO[calTipo];if(dd)calRef=addD(calRef,n*dd);else{
 $('#cPrev').addEventListener('click',()=>mover(-1));$('#cNext').addEventListener('click',()=>mover(1));$('#cHoje').addEventListener('click',()=>{calRef=hoje();rCal()});
 document.addEventListener('input',e=>{if(e.target.id==='dLink')mostraLink()});
 document.addEventListener('click',e=>{if(e.target.closest('a.lk'))return;const id=e.target.closest('[data-id]');
-  if(id){const it=itens().find(i=>i.id===id.dataset.id);if(it){abrir(it);return}}
+  if(id){const it=itens().find(i=>i.id===id.dataset.id);if(it){abrir(it);return}const o=itensCal().find(i=>i.id===id.dataset.id);if(o){abrirLeitura(o);return}}
   const p=e.target.closest('#cFil [data-p]');if(p){const k=norm(p.dataset.p);ocultos.has(k)?ocultos.delete(k):ocultos.add(k);rCal();return}
   const fb=e.target.closest('#cFut [data-f]');if(fb){futuro=fb.dataset.f==='1';try{localStorage.setItem('cfut',futuro?'1':'0')}catch(e2){}rCal();return}
   if(e.target.closest('#cModo')){calCompleto=!calCompleto;try{localStorage.setItem('ccomp',calCompleto?'1':'0')}catch(x){}rCal();return}
@@ -1188,7 +1190,7 @@ function receber(d){papel=d.papel;nomeDir=d.diretor||(d.papel==='diretor'?d.nome
   const fu=(d.config&&d.config.formUrl)||formUrl,lk=[];if(fu)lk.push(`<a href="${esc(fu)}" target="_blank" rel="noopener">📝 Formulário de atividades ↗</a>`);if(dir&&d.planilha)lk.push(`<a href="${esc(d.planilha)}" target="_blank" rel="noopener">📊 Planilha de respostas ↗</a>`);
   $('#rod').innerHTML=lk.join('')+'<span class="small mut" style="margin-left:auto">Diretoria de Projetos · Defesa Civil de Petrópolis</span>';
   nomes=dir?d.equipe.slice():[d.nome];meuNome=dir?d.nome:'';DIRS=Array.isArray(d.diretores)?d.diretores:(nomeDir?[nomeDir]:[]);EQT=d.equipe.slice();
-  AGENDA=!dir&&Array.isArray(d.agenda)?d.agenda.map(i=>({...i,descricao:'',inicio:i.inicio||null,entrega:i.entrega||null,horaIni:i.horaIni||null,horaFim:i.horaFim||null,concluidaEm:i.concluidaEm||null,origem:'formulario'})):null;
+  AGENDA=!dir&&Array.isArray(d.agenda)?d.agenda.map(i=>({...i,descricao:i.descricao||'',inicio:i.inicio||null,entrega:i.entrega||null,horaIni:i.horaIni||null,horaFim:i.horaFim||null,concluidaEm:i.concluidaEm||null,origem:'formulario'})):null;
   $('#bNova').textContent=dir?'+ Atribuir tarefa':'+ Nova atividade';
   const sub=document.querySelector('.top .sub');if(sub)sub.textContent='Diretoria de Projetos · Defesa Civil de Petrópolis · '+d.nome+(dir?' (diretor)':'');
   reais=d.atividades.map(i=>({...i,inicio:i.inicio||null,entrega:i.entrega||null,horaIni:i.horaIni||null,horaFim:i.horaFim||null,concluidaEm:i.concluidaEm||null,origem:'formulario'}));
